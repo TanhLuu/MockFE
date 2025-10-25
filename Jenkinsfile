@@ -3,11 +3,11 @@ pipeline {
 
   environment {
     NODE_ENV = 'production'
-    VERCEL_TOKEN = credentials('vercel_token')  // Token trong Jenkins Credentials
+    VERCEL_TOKEN = credentials('vercel_token') // Token trong Jenkins Credentials
   }
 
   tools {
-    nodejs 'Node_22.15.0'  // Node version đã cài trong Jenkins global tools
+    nodejs 'Node_22.15.0' // Node version đã cài trong Jenkins global tools
   }
 
   stages {
@@ -25,6 +25,7 @@ pipeline {
       steps {
         echo '2. Installing dependencies...'
         bat '''
+          chcp 65001
           echo Installing project dependencies...
           npm ci || npm install
           npm install -D vitest happy-dom @testing-library/react @testing-library/jest-dom
@@ -36,10 +37,12 @@ pipeline {
       steps {
         echo '3. Building Vite project...'
         bat '''
+          chcp 65001
           echo Node version:
           node -v
           echo NPM version:
           npm -v
+          echo Building...
           npm run build
         '''
       }
@@ -49,16 +52,10 @@ pipeline {
       steps {
         echo '4. Running tests (Vitest + happy-dom)...'
         bat '''
-          npm config set registry https://registry.npmmirror.com
-          where vitest >nul 2>nul
-          if %ERRORLEVEL%==0 (
-            echo Using global Vitest installation...
-            vitest run --passWithNoTests || exit 0
-          ) else (
-            echo Vitest not found globally. Installing locally...
-            npm install -D vitest
-            npx vitest run --passWithNoTests || exit 0
-          )
+          chcp 65001
+          echo Running Vitest tests...
+          npm install -D vitest happy-dom @testing-library/react @testing-library/jest-dom
+          npx vitest run --reporter=verbose --passWithNoTests || exit 0
         '''
       }
     }
@@ -75,8 +72,8 @@ pipeline {
         echo '6. Deploying to Vercel production...'
         powershell '''
           npm install -g vercel
-          Write-Host "Deploying to existing Vercel project..."
-          vercel deploy --name mockproject-fe --prod --yes --confirm --token $env:VERCEL_TOKEN
+          Write-Host "Deploying to Vercel production..."
+          vercel deploy --prod --yes --token $env:VERCEL_TOKEN
         '''
       }
     }
@@ -84,11 +81,22 @@ pipeline {
 
   post {
     success {
-      echo '✅ CI/CD pipeline completed successfully!'
-      echo '🌐 Frontend deployed to Vercel production. Check console log for the live URL.'
+      echo 'CI/CD pipeline completed successfully!'
+      echo 'Frontend deployed to Vercel production. Check console log for the live URL.'
     }
     failure {
-      echo '❌ Build or deploy failed. Check logs for details.'
+      echo 'Build or deploy failed. Check logs for details.'
     }
   }
 }
+
+
+
+// ap dung cho jenkins tren windows
+//cd "C:\ProgramData\Jenkins\.jenkins\workspace"
+// cd MockProject_FE_CI_CD
+// npm install -g vitest
+// npm install -g vercel
+// node -v
+// npm -v
+
