@@ -6,7 +6,7 @@ pipeline {
   }
 
   tools {
-    nodejs 'Node_20' // Bạn nên tạo NodeJS tool trong Jenkins (Manage Jenkins → Tools)
+    nodejs 'Node_20'
   }
 
   stages {
@@ -14,7 +14,7 @@ pipeline {
       steps {
         echo '🔄 Cloning private GitLab repository...'
         git branch: 'TestCICD',
-            credentialsId: 'gitlab_token', // ID của token bạn sẽ thêm vào Jenkins Credentials
+            credentialsId: 'gitlab_token',
             url: 'https://git.fa.edu.vn/hcm25_cpl_net_08/team03/mockproject_fe.git'
       }
     }
@@ -22,21 +22,25 @@ pipeline {
     stage('Install Dependencies') {
       steps {
         echo '📦 Installing dependencies...'
-        sh 'npm ci'
+        bat '''
+          npm ci
+        '''
       }
     }
 
     stage('Build') {
       steps {
         echo '🏗️ Building Vite project...'
-        sh 'npm run build'
+        bat '''
+          npx tsc -b && npx vite build
+        '''
       }
     }
 
     stage('Run Tests') {
       steps {
         echo '🧪 Running Vitest with coverage...'
-        sh 'npm run test -- --coverage'
+        bat 'npm run test -- --coverage'
       }
     }
 
