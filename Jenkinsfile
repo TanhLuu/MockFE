@@ -49,18 +49,16 @@ pipeline {
     }
 
     stage('Run Tests') {
-  steps {
-    echo '4. Running tests (Vitest + happy-dom)...'
-    bat '''
-      chcp 65001
-      echo Running Vitest tests...
-      npm install -D vitest happy-dom @testing-library/react @testing-library/jest-dom
-      rem dùng reporter verbose để in chi tiết từng testcase
-      npx vitest run --reporter=verbose --passWithNoTests || exit /b 0
-    '''
-  }
-}
-
+      steps {
+        echo '4. Running tests (Vitest + happy-dom)...'
+        bat '''
+          chcp 65001
+          echo Running Vitest tests...
+          npm install -D vitest happy-dom @testing-library/react @testing-library/jest-dom
+          npx vitest run --reporter=verbose --passWithNoTests || exit 0
+        '''
+      }
+    }
 
     stage('Archive Build Artifacts') {
       steps {
