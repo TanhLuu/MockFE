@@ -49,11 +49,11 @@ pipeline {
 
     stage('Run Tests') {
       steps {
-        echo 'Step 4: Running tests (Vitest basic summary)...'
+        echo 'Step 4: Running tests (Vitest default reporter)...'
         bat '''
           chcp 65001
-          echo Running Vitest tests with basic reporter...
-          npm run test -- --reporter=basic --passWithNoTests || exit 0
+          echo Running Vitest tests...
+          npx vitest run --reporter=default --passWithNoTests || exit 0
         '''
       }
     }
