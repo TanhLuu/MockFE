@@ -6,7 +6,7 @@ pipeline {
   }
 
   tools {
-    nodejs 'Node_20'
+    nodejs 'Node_22' // cập nhật lên v22+
   }
 
   stages {
@@ -24,6 +24,7 @@ pipeline {
         echo '📦 Installing dependencies...'
         bat '''
           npm ci
+          npm install typescript --save-dev
         '''
       }
     }
@@ -32,7 +33,7 @@ pipeline {
       steps {
         echo '🏗️ Building Vite project...'
         bat '''
-          node node_modules/typescript/bin/tsc -b
+          npx tsc -b
           npx vite build
         '''
       }
