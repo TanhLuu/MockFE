@@ -7,14 +7,14 @@ pipeline {
   }
 
   tools {
-    nodejs 'Node_22.15.0'  
+    nodejs 'Node_22'  
   }
 
   stages {
 
     stage('Checkout') {
       steps {
-        echo '1.Cloning private GitLab repository...'
+        echo '1. Cloning private GitLab repository...'
         git branch: 'TestCICD',
             credentialsId: 'gitlab_token',
             url: 'https://git.fa.edu.vn/hcm25_cpl_net_08/team03/mockproject_fe.git'
@@ -23,17 +23,17 @@ pipeline {
 
     stage('Install Dependencies') {
       steps {
-        echo '📦 Installing dependencies...'
+        echo '2. Installing dependencies...'
         bat '''
           npm ci || npm install
-          npm install -D happy-dom
+          npm install -D vitest happy-dom @testing-library/react @testing-library/jest-dom
         '''
       }
     }
 
     stage('Build') {
       steps {
-        echo '2.Building Vite project...'
+        echo '3. Building Vite project...'
         bat '''
           echo Current Node version:
           node -v
@@ -46,35 +46,35 @@ pipeline {
 
     stage('Run Tests') {
       steps {
-        echo '3.Running tests (Vitest + happy-dom)...'
+        echo '4. Running tests (Vitest + happy-dom)...'
         bat '''
-          npm run test -- --passWithNoTests || exit 0
+          npx vitest run --passWithNoTests || exit 0
         '''
       }
     }
 
     stage('Archive Build Artifacts') {
       steps {
-        echo '4. Archiving built files...'
+        echo '5. Archiving built files...'
         archiveArtifacts artifacts: 'dist/**', fingerprint: true
       }
     }
 
     stage('Deploy to Vercel') {
-    steps {
-        echo '🌍 Deploying to Vercel...'
+      steps {
+        echo '6. Deploying to Vercel...'
         bat '''
           npm install -g vercel
           vercel deploy --prod --token=%VERCEL_TOKEN% --yes --cwd=.
         '''
       }
     }
-}
+  }
 
   post {
     success {
       echo 'CI/CD pipeline completed successfully!'
-      echo 'Frontend deployed to Vercel production.'
+      echo 'Frontend deployed to Vercel production. Check console log for the live URL.'
     }
     failure {
       echo 'Build or deploy failed. Check logs for details.'
