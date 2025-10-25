@@ -69,16 +69,23 @@ pipeline {
     stage('Deploy to Vercel') {
       steps {
         echo '🚀 Step 6: Deploying to Vercel production...'
-        bat '''
-          echo Installing Vercel CLI...
-          npm install -g vercel
+        powershell '''
+          Write-Host "Installing Vercel CLI..."
+          npm install -g vercel | Out-Null
 
-          echo Deploying project to Vercel...
-          for /f "tokens=* USEBACKQ" %%A in (`vercel deploy --prod --yes --token %VERCEL_TOKEN%`) do set DEPLOY_URL=%%A
+          Write-Host "Deploying project to Vercel..."
+          $output = vercel deploy --prod --yes --token $env:VERCEL_TOKEN
 
-          echo.
-          echo ✅ Deployment successful!
-          echo 🌐 Your project is live at: %DEPLOY_URL%
+          $url = ($output | Select-String -Pattern "https://.*").Line | Select-Object -Last 1
+
+          if ($url) {
+            Write-Host ""
+            Write-Host "✅ Deployment successful!"
+            Write-Host "🌐 Your project is live at: $url"
+          } else {
+            Write-Host ""
+            Write-Host "⚠️ Deployment finished but URL not found. Check logs above."
+          }
         '''
       }
     }
