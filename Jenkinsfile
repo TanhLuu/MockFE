@@ -1,6 +1,10 @@
 pipeline {
   agent any
 
+  options {
+    ansiColor('xterm') // Giúp hiển thị màu & UTF-8 rõ trong console
+  }
+
   environment {
     NODE_ENV = 'development'
   }
@@ -13,7 +17,7 @@ pipeline {
 
     stage('Checkout') {
       steps {
-        echo '🔄 Cloning private GitLab repository...'
+        echo 'Step 1: Cloning private GitLab repository...'
         git branch: 'TestCICD',
             credentialsId: 'gitlab_token',
             url: 'https://git.fa.edu.vn/hcm25_cpl_net_08/team03/mockproject_fe.git'
@@ -22,21 +26,21 @@ pipeline {
 
     stage('Install Dependencies') {
       steps {
-        echo '📦 Installing dependencies...'
+        echo 'Step 2: Installing dependencies...'
         bat '''
           npm ci || npm install
-          npm install -D happy-dom
+          npm install -D happy-dom vitest
         '''
       }
     }
 
     stage('Build') {
       steps {
-        echo '🏗️ Building Vite project...'
+        echo 'Step 3: Building Vite project...'
         bat '''
-          echo Current Node version:
+          echo Node version:
           node -v
-          echo Current NPM version:
+          echo NPM version:
           npm -v
           npm run build
         '''
@@ -45,16 +49,18 @@ pipeline {
 
     stage('Run Tests') {
       steps {
-        echo '🧪 Running tests (Vitest + happy-dom)...'
+        echo 'Step 4: Running tests (Vitest summary only)...'
         bat '''
-          npm run test -- --passWithNoTests || exit 0
+          chcp 65001
+          echo Running Vitest tests with summary reporter...
+          npm run test -- --reporter=summary --passWithNoTests || exit 0
         '''
       }
     }
 
     stage('Archive Build Artifacts') {
       steps {
-        echo '📁 Archiving built files...'
+        echo 'Step 5: Archiving built files...'
         archiveArtifacts artifacts: 'dist/**', fingerprint: true
       }
     }
