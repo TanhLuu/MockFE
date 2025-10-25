@@ -6,7 +6,7 @@ pipeline {
   }
 
   environment {
-    NODE_ENV = 'development'
+    NODE_ENV = 'production'
     VERCEL_TOKEN = credentials('vercel_token')
   }
 
@@ -18,7 +18,7 @@ pipeline {
 
     stage('Checkout') {
       steps {
-        echo 'Step 1: Cloning private GitLab repository...'
+        echo '🔄 Step 1: Cloning private GitLab repository...'
         git branch: 'TestCICD',
             credentialsId: 'gitlab_token',
             url: 'https://git.fa.edu.vn/hcm25_cpl_net_08/team03/mockproject_fe.git'
@@ -27,7 +27,7 @@ pipeline {
 
     stage('Install Dependencies') {
       steps {
-        echo 'Step 2: Installing dependencies...'
+        echo '📦 Step 2: Installing dependencies...'
         bat '''
           npm ci || npm install
           npm install -D happy-dom vitest
@@ -37,7 +37,7 @@ pipeline {
 
     stage('Build') {
       steps {
-        echo 'Step 3: Building Vite project...'
+        echo '🏗️ Step 3: Building Vite project...'
         bat '''
           echo Node version:
           node -v
@@ -50,39 +50,36 @@ pipeline {
 
     stage('Run Tests') {
       steps {
-        echo 'Step 4: Running tests (Vitest summary)...'
+        echo '🧪 Step 4: Running Vitest (summary only)...'
         bat '''
           chcp 65001
           echo Running Vitest tests...
-          npx vitest run --reporter=default --passWithNoTests || exit 0
+          npx vitest run --reporter=default --passWithNoTests ^
+            | findstr /R /C:"^ Test Files" /C:"^      Tests" /C:"^   Start" /C:"^   Duration"
         '''
       }
     }
 
     stage('Archive Build Artifacts') {
       steps {
-        echo 'Step 5: Archiving built files...'
+        echo '📁 Step 5: Archiving built files...'
         archiveArtifacts artifacts: 'dist/**', fingerprint: true
       }
     }
 
     stage('Deploy to Vercel') {
       steps {
-        echo 'Step 6: Deploying to Vercel production...'
+        echo '🚀 Step 6: Deploying to Vercel...'
         powershell '''
-          npm install -g vercel | Out-Null
-          Write-Host "🔹 Starting Vercel deployment..."
-          $output = vercel deploy --prod --yes --token $env:VERCEL_TOKEN 2>&1
-          Write-Host $output
-
-          # Regex bắt URL Vercel (.vercel.app)
-          $url = ($output | Select-String -Pattern "https://.*\\.vercel\\.app").Matches.Value | Select-Object -First 1
-          if ($url) {
-            Write-Host ""
-            Write-Host "✅ Deployment successful!"
-            Write-Host "🌐 Live URL: $url"
+          npm install -g vercel
+          Write-Host "Starting deployment to Vercel production..."
+          $url = vercel deploy --prod --yes --cwd=. --token $env:VERCEL_TOKEN
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "`n✅ Deployment successful!"
+            Write-Host "🌐 Live URL: $url`n"
           } else {
-            Write-Host "⚠️ Deployment finished, but could not detect the URL."
+            Write-Host "`n❌ Deployment failed. Check logs for details.`n"
+            exit 1
           }
         '''
       }
@@ -91,7 +88,7 @@ pipeline {
 
   post {
     success {
-      echo '✅ Build and deploy successful!'
+      echo '✅ CI/CD pipeline completed successfully!'
     }
     failure {
       echo '❌ Build or deploy failed. Check console for details.'
