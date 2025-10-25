@@ -2,7 +2,7 @@ pipeline {
   agent any
 
   environment {
-    NODE_ENV = 'production'
+    NODE_ENV = 'development'
   }
 
   tools {
@@ -23,9 +23,7 @@ pipeline {
       steps {
         echo '📦 Installing dependencies...'
         bat '''
-          npm ci
-          npm install typescript --save-dev
-          npx tsc --version
+          npm install
         '''
       }
     }
@@ -34,30 +32,15 @@ pipeline {
       steps {
         echo '🏗️ Building Vite project...'
         bat '''
-          node node_modules/typescript/bin/tsc -b
-          npx vite build
+          npm run build
         '''
       }
     }
 
     stage('Run Tests') {
       steps {
-        echo '🧪 Running Vitest with coverage...'
-        bat 'npm run test -- --coverage'
-      }
-    }
-
-    stage('Publish Coverage Report') {
-      steps {
-        echo '📊 Publishing test coverage report...'
-        publishHTML(target: [
-          allowMissing: true,
-          alwaysLinkToLastBuild: true,
-          keepAll: true,
-          reportDir: 'coverage',
-          reportFiles: 'index.html',
-          reportName: 'Vitest Coverage'
-        ])
+        echo '🧪 Running tests...'
+        bat 'npm run test'
       }
     }
 
@@ -71,10 +54,10 @@ pipeline {
 
   post {
     success {
-      echo '✅ Build & Test passed successfully!'
+      echo '✅ Build successful!'
     }
     failure {
-      echo '❌ Build failed. Check console output for details.'
+      echo '❌ Build failed. Check console for details.'
     }
   }
 }
