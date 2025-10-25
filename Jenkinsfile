@@ -26,7 +26,7 @@ pipeline {
         echo '2. Installing dependencies...'
         bat '''
           npm ci || npm install
-          npm install -D vitest happy-dom @testing-library/react @testing-library/jest-dom
+          npm install -D happy-dom @testing-library/react @testing-library/jest-dom
         '''
       }
     }
@@ -48,7 +48,16 @@ pipeline {
       steps {
         echo '4. Running tests (Vitest + happy-dom)...'
         bat '''
-          npx vitest run --passWithNoTests || exit 0
+          npm config set registry https://registry.npmmirror.com
+          where vitest >nul 2>nul
+          if %ERRORLEVEL%==0 (
+            echo Using global Vitest installation...
+            vitest run --passWithNoTests || exit 0
+          ) else (
+            echo Vitest not found globally. Installing locally...
+            npm install -D vitest
+            npx vitest run --passWithNoTests || exit 0
+          )
         '''
       }
     }
@@ -63,9 +72,11 @@ pipeline {
     stage('Deploy to Vercel') {
       steps {
         echo '6. Deploying to Vercel...'
-        bat '''
+        // Dùng PowerShell để truyền VERCEL_TOKEN an toàn trên Windows
+        powershell '''
           npm install -g vercel
-          vercel deploy --prod --token=%VERCEL_TOKEN% --yes --cwd=.
+          Write-Host "Deploying to Vercel production..."
+          vercel deploy --prod --yes --cwd=. --token $env:VERCEL_TOKEN
         '''
       }
     }
