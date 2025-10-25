@@ -7,7 +7,7 @@ pipeline {
 
   environment {
     NODE_ENV = 'development'
-    VERCEL_TOKEN = credentials('vercel_token')  
+    VERCEL_TOKEN = credentials('vercel_token')
   }
 
   tools {
@@ -69,9 +69,21 @@ pipeline {
     stage('Deploy to Vercel') {
       steps {
         echo 'Step 6: Deploying to Vercel production...'
-        bat '''
-          npm install -g vercel
-          vercel deploy --prod --yes --token %VERCEL_TOKEN%
+        powershell '''
+          npm install -g vercel | Out-Null
+          Write-Host "🔹 Starting Vercel deployment..."
+          $output = vercel deploy --prod --yes --token $env:VERCEL_TOKEN 2>&1
+          Write-Host $output
+
+          # Tìm dòng có chứa link .vercel.app
+          $url = ($output | Select-String -Pattern "https://.*\.vercel\.app").Matches.Value | Select-Object -First 1
+          if ($url) {
+            Write-Host ""
+            Write-Host "✅ Deployment successful!"
+            Write-Host "🌐 Live URL: $url"
+          } else {
+            Write-Host "⚠️ Deployment finished, but could not detect the URL."
+          }
         '''
       }
     }
