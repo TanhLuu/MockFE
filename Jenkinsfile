@@ -2,11 +2,12 @@ pipeline {
   agent any
 
   environment {
-    NODE_ENV = 'development'
+    NODE_ENV = 'production'
+    VERCEL_TOKEN = credentials('vercel_token')  // 🔑 Jenkins Credential ID cho Vercel
   }
 
   tools {
-    nodejs 'Node_22.15.0'
+    nodejs 'Node_22'  // Tên NodeJS tool trong Jenkins (đừng để .15.0 nhé)
   }
 
   stages {
@@ -58,14 +59,25 @@ pipeline {
         archiveArtifacts artifacts: 'dist/**', fingerprint: true
       }
     }
+
+    stage('Deploy to Vercel') {
+      steps {
+        echo '🌍 Deploying to Vercel...'
+        bat '''
+          npm install -g vercel
+          vercel deploy --prod --token=%VERCEL_TOKEN% --yes --cwd=.
+        '''
+      }
+    }
   }
 
   post {
     success {
-      echo '✅ Build successful!'
+      echo '✅ CI/CD pipeline completed successfully!'
+      echo '🌐 Frontend deployed to Vercel production.'
     }
     failure {
-      echo '❌ Build failed. Check console for details.'
+      echo '❌ Build or deploy failed. Check logs for details.'
     }
   }
 }
