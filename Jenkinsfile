@@ -7,6 +7,7 @@ pipeline {
 
   environment {
     NODE_ENV = 'development'
+    VERCEL_TOKEN = credentials('vercel_token')  
   }
 
   tools {
@@ -49,7 +50,7 @@ pipeline {
 
     stage('Run Tests') {
       steps {
-        echo 'Step 4: Running tests (Vitest default reporter)...'
+        echo 'Step 4: Running tests (Vitest summary)...'
         bat '''
           chcp 65001
           echo Running Vitest tests...
@@ -64,14 +65,24 @@ pipeline {
         archiveArtifacts artifacts: 'dist/**', fingerprint: true
       }
     }
+
+    stage('Deploy to Vercel') {
+      steps {
+        echo 'Step 6: Deploying to Vercel production...'
+        bat '''
+          npm install -g vercel
+          vercel deploy --prod --yes --token %VERCEL_TOKEN%
+        '''
+      }
+    }
   }
 
   post {
     success {
-      echo '✅ Build successful!'
+      echo '✅ Build and deploy successful!'
     }
     failure {
-      echo '❌ Build failed. Check console for details.'
+      echo '❌ Build or deploy failed. Check console for details.'
     }
   }
 }
