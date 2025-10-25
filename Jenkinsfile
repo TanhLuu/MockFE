@@ -3,11 +3,11 @@ pipeline {
 
   environment {
     NODE_ENV = 'production'
-    VERCEL_TOKEN = credentials('vercel_token')  
+    VERCEL_TOKEN = credentials('vercel_token')  // Token trong Jenkins Credentials
   }
 
   tools {
-    nodejs 'Node_22.15.0'  
+    nodejs 'Node_22.15.0'  // Node version đã cài trong Jenkins global tools
   }
 
   stages {
@@ -25,8 +25,9 @@ pipeline {
       steps {
         echo '2. Installing dependencies...'
         bat '''
+          echo Installing project dependencies...
           npm ci || npm install
-          npm install -D happy-dom @testing-library/react @testing-library/jest-dom
+          npm install -D vitest happy-dom @testing-library/react @testing-library/jest-dom
         '''
       }
     }
@@ -35,9 +36,9 @@ pipeline {
       steps {
         echo '3. Building Vite project...'
         bat '''
-          echo Current Node version:
+          echo Node version:
           node -v
-          echo Current NPM version:
+          echo NPM version:
           npm -v
           npm run build
         '''
@@ -71,12 +72,11 @@ pipeline {
 
     stage('Deploy to Vercel') {
       steps {
-        echo '6. Deploying to Vercel...'
-        // Dùng PowerShell để truyền VERCEL_TOKEN an toàn trên Windows
+        echo '6. Deploying to Vercel production...'
         powershell '''
           npm install -g vercel
-          Write-Host "Deploying to Vercel production..."
-          vercel deploy --prod --yes --cwd=. --token $env:VERCEL_TOKEN
+          Write-Host "Deploying to existing Vercel project..."
+          vercel deploy --name mockproject-fe --prod --yes --confirm --token $env:VERCEL_TOKEN
         '''
       }
     }
@@ -84,11 +84,11 @@ pipeline {
 
   post {
     success {
-      echo 'CI/CD pipeline completed successfully!'
-      echo 'Frontend deployed to Vercel production. Check console log for the live URL.'
+      echo '✅ CI/CD pipeline completed successfully!'
+      echo '🌐 Frontend deployed to Vercel production. Check console log for the live URL.'
     }
     failure {
-      echo 'Build or deploy failed. Check logs for details.'
+      echo '❌ Build or deploy failed. Check logs for details.'
     }
   }
 }
