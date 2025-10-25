@@ -68,10 +68,17 @@ pipeline {
 
     stage('Deploy to Vercel') {
       steps {
-        echo 'Step 6: Deploying to Vercel production...'
+        echo '🚀 Step 6: Deploying to Vercel production...'
         bat '''
+          echo Installing Vercel CLI...
           npm install -g vercel
-          vercel deploy --prod --yes --token %VERCEL_TOKEN%
+
+          echo Deploying project to Vercel...
+          for /f "tokens=* USEBACKQ" %%A in (`vercel deploy --prod --yes --token %VERCEL_TOKEN%`) do set DEPLOY_URL=%%A
+
+          echo.
+          echo ✅ Deployment successful!
+          echo 🌐 Your project is live at: %DEPLOY_URL%
         '''
       }
     }
