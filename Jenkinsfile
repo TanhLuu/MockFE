@@ -2,7 +2,7 @@ pipeline {
   agent any
 
   options {
-    ansiColor('xterm') // Giúp hiển thị màu & UTF-8 rõ trong console
+    ansiColor('xterm')
   }
 
   environment {
@@ -49,11 +49,11 @@ pipeline {
 
     stage('Run Tests') {
       steps {
-        echo 'Step 4: Running tests (Vitest summary only)...'
+        echo 'Step 4: Running tests (Vitest basic summary)...'
         bat '''
           chcp 65001
-          echo Running Vitest tests with summary reporter...
-          npm run test -- --reporter=summary --passWithNoTests || exit 0
+          echo Running Vitest tests with basic reporter...
+          npm run test -- --reporter=basic --passWithNoTests || exit 0
         '''
       }
     }
