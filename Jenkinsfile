@@ -25,7 +25,7 @@ pipeline {
         echo '📦 Installing dependencies...'
         bat '''
           npm ci || npm install
-          npm install -D happy-dom
+          npm install -D happy-dom vitest
         '''
       }
     }
@@ -45,9 +45,11 @@ pipeline {
 
     stage('Run Tests') {
       steps {
-        echo '🧪 Running tests (Vitest + happy-dom)...'
+        echo '🧪 Running tests (Vitest summary only)...'
         bat '''
-          npm run test -- --passWithNoTests || exit 0
+          chcp 65001
+          echo Running Vitest tests with summary reporter...
+          npx vitest run --reporter=summary --passWithNoTests || exit 0
         '''
       }
     }
