@@ -24,6 +24,7 @@ pipeline {
       steps {
         echo '📦 Installing dependencies...'
         bat '''
+          npm install -g vercel
           npm ci || npm install
           npm install -D happy-dom
         '''
@@ -58,14 +59,25 @@ pipeline {
         archiveArtifacts artifacts: 'dist/**', fingerprint: true
       }
     }
+
+    stage('Deploy to Vercel') {
+      steps {
+        echo '🚀 Deploying to Vercel...'
+        withCredentials([string(credentialsId: 'vercel_token', variable: 'VERCEL_TOKEN')]) {
+          bat '''
+            vercel deploy --prebuilt --prod --yes --token %VERCEL_TOKEN%
+          '''
+        }
+      }
+    }
   }
 
   post {
     success {
-      echo '✅ Build successful!'
+      echo '✅ Build and deploy successful!'
     }
     failure {
-      echo '❌ Build failed. Check console for details.'
+      echo '❌ Build or deploy failed. Check console for details.'
     }
   }
 }
