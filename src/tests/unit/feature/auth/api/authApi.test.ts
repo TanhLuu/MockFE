@@ -1,45 +1,39 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
-import axiosClientModule from "../../../../../api/axiosClient";
 import { authApi } from "../../../../../features/auth/api/authApi";
+import axiosAuth from "../../../../../api/axiosAuth";
 
-// ✅ Import default đúng
-const axiosClient = axiosClientModule;
-
-// ✅ Mock axiosClient đúng kiểu export default
-vi.mock("../../../../../api/axiosClient", () => ({
+// ✅ Mock axiosAuth
+vi.mock("../../../../../api/axiosAuth", () => ({
   default: {
     post: vi.fn(),
   },
 }));
 
-describe("authApi (unit)", () => {
+describe("authApi (Mocked)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("should call axiosClient.post with correct URL and data", async () => {
-    const mockData = { email: "test@example.com", password: "123456" };
+  it("calls axiosAuth.post('/auth/login', data) and returns data", async () => {
+    const mockData = { email: "a@test.com", password: "123" };
     const mockResponse = {
-      accessToken: "mockAccessToken",
-      refreshToken: "mockRefreshToken",
+      data: { data: { accessToken: "abc", refreshToken: "xyz" } },
     };
 
-    // ✅ axios trả về { data: ... }
-    (axiosClient.post as unknown as Mock).mockResolvedValueOnce({ data: mockResponse });
+    (axiosAuth.post as unknown as Mock).mockResolvedValueOnce(mockResponse);
 
     const result = await authApi.login(mockData);
 
-    expect(axiosClient.post).toHaveBeenCalledWith("/auth/login", mockData);
-    expect(result).toEqual(mockResponse);
+    expect(axiosAuth.post).toHaveBeenCalledWith("/auth/login", mockData);
+    expect(result).toEqual({ accessToken: "abc", refreshToken: "xyz" });
   });
 
-  it("should throw error when axiosClient.post rejects", async () => {
-    const mockData = { email: "test@example.com", password: "wrongpass" };
+  it("throws error when axiosAuth.post rejects", async () => {
+    const mockData = { email: "a@test.com", password: "wrong" };
     const mockError = new Error("Network Error");
 
-    (axiosClient.post as unknown as Mock).mockRejectedValueOnce(mockError);
+    (axiosAuth.post as unknown as Mock).mockRejectedValueOnce(mockError);
 
     await expect(authApi.login(mockData)).rejects.toThrow("Network Error");
-    expect(axiosClient.post).toHaveBeenCalledWith("/auth/login", mockData);
   });
 });

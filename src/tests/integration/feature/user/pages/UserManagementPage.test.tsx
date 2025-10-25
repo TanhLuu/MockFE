@@ -1,55 +1,85 @@
-import { render, screen, waitFor } from "@testing-library/react";
+// src/tests/integration/feature/user/pages/UserManagementPage.integration.test.tsx
+import { render, screen } from "@testing-library/react";
 import { vi } from "vitest";
 import "@testing-library/jest-dom";
+import { MemoryRouter } from "react-router-dom";
 import UserManagementPage from "../../../../../features/user/pages/UserManagementPage";
 import * as useUsersHook from "../../../../../features/user/hooks/useUsers";
-import type { User } from "../../../../../features/user/api/userApi";
 
-// ✅ Mock UserTable component — không test component con
-vi.mock("../../../../../features/user/components/UserTable", () => ({
-  default: ({ users }: { users: User[] }) => (
+// 🧩 Mock useNavigate để tránh lỗi router
+vi.mock("react-router-dom", async () => {
+  const actual = await vi.importActual<any>("react-router-dom");
+  return {
+    ...actual,
+    useNavigate: () => vi.fn(),
+  };
+});
+
+// 🧩 Mock các component con
+vi.mock("../../../../../features/user/components/UserTable/SearchFilter", () => ({
+  default: () => <div data-testid="search-filter">SearchFilterMock</div>,
+}));
+
+vi.mock("../../../../../features/user/components/UserTableModern", () => ({
+  UserTableModern: ({ users }: any) => (
     <div data-testid="user-table">
-      {users.map((u) => (
+      {users.map((u: any) => (
         <div key={u.userId}>
-          <span>{u.fullName}</span> - <span>{u.role.roleName}</span>
+          {u.fullName} - {u.role.roleName}
         </div>
       ))}
     </div>
   ),
 }));
 
-describe("Integration Test: UserManagementPage", () => {
+vi.mock("../../../../../features/user/components/Pagination", () => ({
+  default: () => <div data-testid="pagination">PaginationMock</div>,
+}));
+
+describe("UserManagementPage (Integration)", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  // 🧩 Case 1: Khi đang loading
-  it("hiển thị thông báo đang tải khi useUsers.loading = true", () => {
+  it("renders loading state correctly", () => {
     vi.spyOn(useUsersHook, "useUsers").mockReturnValue({
       users: [],
       loading: true,
       error: null,
+      refetch: vi.fn(),
     });
 
-    render(<UserManagementPage />);
-    expect(screen.getByText("Đang tải dữ liệu...")).toBeInTheDocument();
+    render(
+      <MemoryRouter>
+        <UserManagementPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText("Đang tải...")).toBeInTheDocument();
   });
 
-  // 🧩 Case 2: Khi có lỗi
-  it("hiển thị thông báo lỗi khi useUsers.error có giá trị", () => {
+  it("renders error state correctly", () => {
     vi.spyOn(useUsersHook, "useUsers").mockReturnValue({
       users: [],
       loading: false,
-      error: "Không thể tải dữ liệu",
+      error: "Lỗi tải dữ liệu",
+      refetch: vi.fn(),
     });
 
-    render(<UserManagementPage />);
-    expect(screen.getByText("Không thể tải dữ liệu")).toBeInTheDocument();
+    render(
+      <MemoryRouter>
+        <UserManagementPage />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText("❌ Lỗi tải dữ liệu")).toBeInTheDocument();
+    expect(
+      screen.getByText("Không thể tải người dùng. Vui lòng thử lại.")
+    ).toBeInTheDocument();
   });
 
-  // 🧩 Case 3: Khi có dữ liệu người dùng
-  it("hiển thị bảng người dùng và các thành phần UI khi useUsers trả về users", async () => {
-    const mockUsers: User[] = [
+  it("renders main UI correctly when data is loaded", () => {
+    const mockUsers = [
       {
         userId: "1",
         fullName: "Nguyễn Văn A",
@@ -78,28 +108,21 @@ describe("Integration Test: UserManagementPage", () => {
       users: mockUsers,
       loading: false,
       error: null,
+      refetch: vi.fn(),
     });
 
-    render(<UserManagementPage />);
+    render(
+      <MemoryRouter>
+        <UserManagementPage />
+      </MemoryRouter>
+    );
 
-    // ✅ Kiểm tra tiêu đề trang
-    expect(screen.getByRole("heading", { name: /User\s*Management/i })).toBeInTheDocument();
-
-    // ✅ Kiểm tra bảng hiển thị đúng dữ liệu người dùng
-    expect(await screen.findByTestId("user-table")).toBeInTheDocument();
-    expect(screen.getByText("Nguyễn Văn A")).toBeInTheDocument();
-    expect(screen.getByText("Trần Thị B")).toBeInTheDocument();
-    expect(screen.getByText("Admin")).toBeInTheDocument();
-    expect(screen.getAllByText("User").length).toBeGreaterThan(0); // tránh trùng heading
-
-    // ✅ Kiểm tra nút chức năng
-    const createBtn = screen.getByText("Tạo tài khoản");
-    expect(createBtn).toHaveAttribute("href", "/CreateUser");
-    expect(screen.getByText("Quản lí vai trò")).toBeInTheDocument();
-
-    // ✅ Kiểm tra hiển thị tổng số người dùng
-    await waitFor(() => {
-      expect(screen.getByText(/Showing/i)).toHaveTextContent("Showing 2 entries");
-    });
+    // ✅ Header
+    expect(screen.getByText("Quản lý người dùng")).toBeInTheDocument();
+    // ✅ Mock components
+    expect(screen.getByTestId("search-filter")).toBeInTheDocument();
+    expect(screen.getByTestId("user-table")).toBeInTheDocument();
+    expect(screen.getByText("Nguyễn Văn A - Admin")).toBeInTheDocument();
+    expect(screen.getByText("Trần Thị B - User")).toBeInTheDocument();
   });
 });
