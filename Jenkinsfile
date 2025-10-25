@@ -2,19 +2,18 @@ pipeline {
   agent any
 
   environment {
-    NODE_ENV = 'production'
-    VERCEL_TOKEN = credentials('vercel_token') // Token trong Jenkins Credentials
+    NODE_ENV = 'development'
   }
 
   tools {
-    nodejs 'Node_22.15.0' // Node version đã cài trong Jenkins global tools
+    nodejs 'Node_22.15.0'
   }
 
   stages {
 
     stage('Checkout') {
       steps {
-        echo '1. Cloning private GitLab repository...'
+        echo '🔄 Cloning private GitLab repository...'
         git branch: 'TestCICD',
             credentialsId: 'gitlab_token',
             url: 'https://git.fa.edu.vn/hcm25_cpl_net_08/team03/mockproject_fe.git'
@@ -23,26 +22,22 @@ pipeline {
 
     stage('Install Dependencies') {
       steps {
-        echo '2. Installing dependencies...'
+        echo '📦 Installing dependencies...'
         bat '''
-          chcp 65001
-          echo Installing project dependencies...
           npm ci || npm install
-          npm install -D vitest happy-dom @testing-library/react @testing-library/jest-dom
+          npm install -D happy-dom
         '''
       }
     }
 
     stage('Build') {
       steps {
-        echo '3. Building Vite project...'
+        echo '🏗️ Building Vite project...'
         bat '''
-          chcp 65001
-          echo Node version:
+          echo Current Node version:
           node -v
-          echo NPM version:
+          echo Current NPM version:
           npm -v
-          echo Building...
           npm run build
         '''
       }
@@ -50,53 +45,27 @@ pipeline {
 
     stage('Run Tests') {
       steps {
-        echo '4. Running tests (Vitest + happy-dom)...'
+        echo '🧪 Running tests (Vitest + happy-dom)...'
         bat '''
-          chcp 65001
-          echo Running Vitest tests...
-          npm install -D vitest happy-dom @testing-library/react @testing-library/jest-dom
-          npx vitest run --reporter=verbose --passWithNoTests || exit 0
+          npm run test -- --passWithNoTests || exit 0
         '''
       }
     }
 
     stage('Archive Build Artifacts') {
       steps {
-        echo '5. Archiving built files...'
+        echo '📁 Archiving built files...'
         archiveArtifacts artifacts: 'dist/**', fingerprint: true
-      }
-    }
-
-    stage('Deploy to Vercel') {
-      steps {
-        echo '6. Deploying to Vercel production...'
-        powershell '''
-          npm install -g vercel
-          Write-Host "Deploying to Vercel production..."
-          vercel deploy --prod --yes --token $env:VERCEL_TOKEN
-        '''
       }
     }
   }
 
   post {
     success {
-      echo 'CI/CD pipeline completed successfully!'
-      echo 'Frontend deployed to Vercel production. Check console log for the live URL.'
+      echo '✅ Build successful!'
     }
     failure {
-      echo 'Build or deploy failed. Check logs for details.'
+      echo '❌ Build failed. Check console for details.'
     }
   }
 }
-
-
-
-// ap dung cho jenkins tren windows
-//cd "C:\ProgramData\Jenkins\.jenkins\workspace"
-// cd MockProject_FE_CI_CD
-// npm install -g vitest
-// npm install -g vercel
-// node -v
-// npm -v
-
