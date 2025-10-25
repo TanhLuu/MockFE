@@ -32,7 +32,8 @@ pipeline {
       steps {
         echo '🏗️ Building Vite project...'
         bat '''
-          npx tsc -b && npx vite build
+          node node_modules/typescript/bin/tsc -b
+          npx vite build
         '''
       }
     }
