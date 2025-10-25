@@ -49,11 +49,12 @@ pipeline {
 
     stage('Run Tests') {
       steps {
-        echo 'Step 4: Running tests (Vitest default reporter)...'
+        echo 'Step 4: Running tests (Vitest summary only)...'
         bat '''
           chcp 65001
           echo Running Vitest tests...
-          npx vitest run --reporter=default --passWithNoTests || exit 0
+          npx vitest run --reporter=default --passWithNoTests ^
+            | findstr /R /C:"^ Test Files" /C:"^      Tests" /C:"^   Start" /C:"^   Duration"
         '''
       }
     }
