@@ -7,7 +7,7 @@ pipeline {
   }
 
   tools {
-    nodejs 'Node_22'  
+    nodejs 'Node_22.15.0'  
   }
 
   stages {
