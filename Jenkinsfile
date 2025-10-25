@@ -61,15 +61,15 @@ pipeline {
     }
 
     stage('Deploy to Vercel') {
-      steps {
-        echo '5. Deploying to Vercel...'
+    steps {
+        echo '🌍 Deploying to Vercel...'
         bat '''
           npm install -g vercel
           vercel deploy --prod --token=%VERCEL_TOKEN% --yes --cwd=.
         '''
       }
     }
-  }
+}
 
   post {
     success {
