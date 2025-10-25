@@ -75,8 +75,8 @@ pipeline {
           $output = vercel deploy --prod --yes --token $env:VERCEL_TOKEN 2>&1
           Write-Host $output
 
-          # Tìm dòng có chứa link .vercel.app
-          $url = ($output | Select-String -Pattern "https://.*\.vercel\.app").Matches.Value | Select-Object -First 1
+          # Regex bắt URL Vercel (.vercel.app)
+          $url = ($output | Select-String -Pattern "https://.*\\.vercel\\.app").Matches.Value | Select-Object -First 1
           if ($url) {
             Write-Host ""
             Write-Host "✅ Deployment successful!"
