@@ -16,13 +16,22 @@ pipeline {
 
   stages {
 
+    stage('Preparation') {
+      steps {
+        script {
+          echo "🔍 GitLab action type: ${env.gitlabActionType}"
+          echo "🔍 Source branch: ${env.gitlabSourceBranch}"
+          echo "🔍 Target branch: ${env.gitlabTargetBranch}"
+        }
+      }
+    }
+
     stage('Checkout') {
       steps {
-        // Báo trạng thái 'pending' về GitLab
         updateGitlabCommitStatus name: 'Checkout', state: 'pending'
 
         echo 'Step 1: Cloning private GitLab repository...'
-        git branch: 'TestCICD',
+        git branch: env.gitlabSourceBranch ?: 'TestCICD',
             credentialsId: 'gitlab_token',
             url: 'https://git.fa.edu.vn/hcm25_cpl_net_08/team03/mockproject_fe.git'
 
@@ -84,6 +93,12 @@ pipeline {
     }
 
     stage('Deploy to Vercel') {
+      when {
+        expression {
+          // Chỉ deploy khi Merge Request đã được merge hoặc push trực tiếp vào main
+          return env.gitlabActionType == 'MERGE' || env.gitlabTargetBranch == 'main'
+        }
+      }
       steps {
         updateGitlabCommitStatus name: 'Deploy', state: 'pending'
 
@@ -123,4 +138,3 @@ pipeline {
     }
   }
 }
-
