@@ -18,25 +18,36 @@ pipeline {
 
     stage('Checkout') {
       steps {
+        // Báo trạng thái 'pending' về GitLab
+        updateGitlabCommitStatus name: 'Checkout', state: 'pending'
+
         echo 'Step 1: Cloning private GitLab repository...'
         git branch: 'TestCICD',
             credentialsId: 'gitlab_token',
             url: 'https://git.fa.edu.vn/hcm25_cpl_net_08/team03/mockproject_fe.git'
+
+        updateGitlabCommitStatus name: 'Checkout', state: 'success'
       }
     }
 
     stage('Install Dependencies') {
       steps {
+        updateGitlabCommitStatus name: 'Install Dependencies', state: 'pending'
+
         echo 'Step 2: Installing dependencies...'
         bat '''
           npm ci || npm install
           npm install -D happy-dom vitest
         '''
+
+        updateGitlabCommitStatus name: 'Install Dependencies', state: 'success'
       }
     }
 
     stage('Build') {
       steps {
+        updateGitlabCommitStatus name: 'Build', state: 'pending'
+
         echo 'Step 3: Building Vite project...'
         bat '''
           echo Node version:
@@ -45,17 +56,23 @@ pipeline {
           npm -v
           npm run build
         '''
+
+        updateGitlabCommitStatus name: 'Build', state: 'success'
       }
     }
 
     stage('Run Tests') {
       steps {
+        updateGitlabCommitStatus name: 'Test', state: 'pending'
+
         echo 'Step 4: Running tests (Vitest summary)...'
         bat '''
           chcp 65001
           echo Running Vitest tests...
           npx vitest run --reporter=default --passWithNoTests || exit 0
         '''
+
+        updateGitlabCommitStatus name: 'Test', state: 'success'
       }
     }
 
@@ -68,6 +85,8 @@ pipeline {
 
     stage('Deploy to Vercel') {
       steps {
+        updateGitlabCommitStatus name: 'Deploy', state: 'pending'
+
         echo 'Step 6: Deploying to Vercel production...'
         powershell '''
           Write-Host "Installing Vercel CLI..."
@@ -87,16 +106,20 @@ pipeline {
             Write-Host "Deployment finished but URL not found. Check logs above."
           }
         '''
+
+        updateGitlabCommitStatus name: 'Deploy', state: 'success'
       }
     }
   }
 
   post {
     success {
-      echo 'Build and deploy successful!'
+      echo '✅ Build and deploy successful!'
+      updateGitlabCommitStatus name: 'Pipeline', state: 'success'
     }
     failure {
-      echo 'Build or deploy failed. Check console for details.'
+      echo '❌ Build or deploy failed. Check console for details.'
+      updateGitlabCommitStatus name: 'Pipeline', state: 'failed'
     }
   }
 }
