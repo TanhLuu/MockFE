@@ -68,7 +68,7 @@ pipeline {
 
     stage('Deploy to Vercel') {
       steps {
-        echo '🚀 Step 6: Deploying to Vercel production...'
+        echo 'Step 6: Deploying to Vercel production...'
         powershell '''
           Write-Host "Installing Vercel CLI..."
           npm install -g vercel | Out-Null
@@ -80,11 +80,11 @@ pipeline {
 
           if ($url) {
             Write-Host ""
-            Write-Host "✅ Deployment successful!"
-            Write-Host "🌐 Your project is live at: $url"
+            Write-Host "Deployment successful!"
+            Write-Host "Your project is live at: $url"
           } else {
             Write-Host ""
-            Write-Host "⚠️ Deployment finished but URL not found. Check logs above."
+            Write-Host "Deployment finished but URL not found. Check logs above."
           }
         '''
       }
@@ -93,10 +93,10 @@ pipeline {
 
   post {
     success {
-      echo '✅ Build and deploy successful!'
+      echo 'Build and deploy successful!'
     }
     failure {
-      echo '❌ Build or deploy failed. Check console for details.'
+      echo 'Build or deploy failed. Check console for details.'
     }
   }
 }
