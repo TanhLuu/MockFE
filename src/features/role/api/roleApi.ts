@@ -37,7 +37,7 @@ export interface ApiResponse<T> {
 export const roleApi = {
   getAllRoles: async (): Promise<Role[]> => {
     // axiosClient interceptor đã return response.data
-    const response: any = await axiosClient.get("/iam/role/all");
+    const response = await axiosClient.get<unknown, Role[] | ApiResponse<Role[]>>("/iam/role/all");
     // Nếu response là array (đã unwrap), return luôn
     if (Array.isArray(response)) {
       return response;
@@ -50,13 +50,13 @@ export const roleApi = {
   },
 
   createRole: async (data: CreateRolePayload): Promise<Role> => {
-    const response: any = await axiosClient.post("/iam/role/create", data);
-    return response?.data || response;
+    const response = await axiosClient.post<unknown, ApiResponse<Role>>("/iam/role/create", data);
+    return response.data;
   },
 
   updateRole: async (data: UpdateRolePayload): Promise<Role> => {
-    const response: any = await axiosClient.post("/iam/role/update", data);
-    return response?.data || response;
+    const response = await axiosClient.post<unknown, ApiResponse<Role>>("/iam/role/update", data);
+    return response.data;
   },
 
   deleteRole: async (roleCode: string): Promise<void> => {

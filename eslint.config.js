@@ -20,4 +20,9 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // Mocks stand in for typed modules.
+    files: ['src/tests/**'],
+    rules: { '@typescript-eslint/no-explicit-any': 'off' },
+  },
 ])

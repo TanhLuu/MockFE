@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { userApi } from "../api/userApi";
 import { formatDate } from "../../../utils/formatDate";
+import { getErrorMessage } from "../../../utils/errorMessage";
 import { calcAge } from "../../../utils/calcAge"; // ✅ dùng chung
 
 export const useCreateUserForm = () => {
@@ -82,11 +83,11 @@ export const useCreateUserForm = () => {
         dateOfBirth: formatDate(formData.dateOfBirth, "MM/dd/yyyy"),
       };
 
-      const res = await userApi.createUser(payload);
-      toast.success(res.message || "Tạo tài khoản thành công!");
+      await userApi.createUser(payload);
+      toast.success("Tạo tài khoản thành công!");
       navigate("/UserManagement");
-    } catch (err: any) {
-      const msg = err.response?.data?.message || "❌ Không thể tạo tài khoản!";
+    } catch (err) {
+      const msg = getErrorMessage(err, "❌ Không thể tạo tài khoản!");
       toast.error(msg);
     } finally {
       setLoading(false);

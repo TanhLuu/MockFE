@@ -17,7 +17,6 @@ interface MDBoxProps extends Omit<BoxProps, 'variant' | 'color'> {
   borderRadius?: string | number;
   shadow?: string;
   children?: ReactNode;
-  [key: string]: any;
 }
 
 const StyledBox = styled(Box)<{ ownerState: MDBoxProps }>(({ theme, ownerState }) => {
@@ -25,8 +24,8 @@ const StyledBox = styled(Box)<{ ownerState: MDBoxProps }>(({ theme, ownerState }
 
   let backgroundValue = bgColor || "transparent";
   let colorValue = color || "inherit";
-  let borderRadiusValue = borderRadius || 0;
-  let boxShadowValue = shadow || "none";
+  const borderRadiusValue = borderRadius || 0;
+  const boxShadowValue = shadow || "none";
 
   // Handle predefined colors
   if (bgColor && theme.palette[bgColor as keyof typeof theme.palette]) {

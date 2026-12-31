@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { roleApi, type CreateRolePayload, type Privilege } from "../api/roleApi";
+import { getErrorMessage } from "../../../utils/errorMessage";
 
 export const useCreateRole = () => {
   const navigate = useNavigate();
@@ -62,8 +63,8 @@ export const useCreateRole = () => {
       await roleApi.createRole(formData);
       toast.success("✅ Tạo role thành công!");
       navigate("/RoleManagement");
-    } catch (err: any) {
-      const msg = err.response?.data?.message || "❌ Không thể tạo role!";
+    } catch (err) {
+      const msg = getErrorMessage(err, "❌ Không thể tạo role!");
       toast.error(msg);
       setErrors({ submit: msg });
     } finally {

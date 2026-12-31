@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { authApi } from "../api/authApi";
+import { getErrorMessage } from "../../../utils/errorMessage";
 
 export const useForgotPassword = () => {
   const [email, setEmail] = useState("");
@@ -31,8 +32,8 @@ export const useForgotPassword = () => {
       setTimeout(() => {
         navigate("/");
       }, 2000);
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || "Failed to send reset link";
+    } catch (err) {
+      const errorMessage = getErrorMessage(err, "Failed to send reset link");
       setError(errorMessage);
       toast.error(errorMessage);
     } finally {

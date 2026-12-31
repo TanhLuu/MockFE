@@ -25,7 +25,7 @@ export const useDashboard = () => {
         setActivities(activitiesData);
         setChartData(chartDataResult);
         setError(null);
-      } catch (err) {
+      } catch {
         setError("Failed to load dashboard data");
       } finally {
         setLoading(false);

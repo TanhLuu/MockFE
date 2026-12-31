@@ -15,7 +15,7 @@ export interface ApiResponse<T> {
 
 export const privilegeApi = {
   getAllPrivileges: async (): Promise<Privilege[]> => {
-    const response: any = await axiosClient.get("/iam/privilege");
+    const response = await axiosClient.get<unknown, ApiResponse<Privilege[]>>("/iam/privilege");
     if (response && response.data && Array.isArray(response.data)) {
       return response.data;
     }

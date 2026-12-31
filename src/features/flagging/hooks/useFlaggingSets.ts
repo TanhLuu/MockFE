@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useToast } from "@chakra-ui/react";
 import { flaggingSetApi } from "../../patient/api/flaggingSetApi";
+import { getErrorMessage } from "../../../utils/errorMessage";
 
 export interface FlaggingSetConfig {
   configId: number;
@@ -25,31 +26,28 @@ const normalizeNumber = (value?: number | null) =>
     ? null
     : Number(value);
 
+/** The API answers with the list itself or with the list inside `data`. */
+const toConfigs = (body: unknown): FlaggingSetConfig[] => {
+  const list = Array.isArray(body) ? body : (body as { data?: unknown })?.data;
+  return Array.isArray(list) ? list : [];
+};
+
 export const useFlaggingSets = () => {
   const toast = useToast();
   const [configs, setConfigs] = useState<FlaggingSetConfig[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const unwrap = <T,>(res: any, fallback: T): T => {
-    if (!res) return fallback;
-    if (Array.isArray(res)) return (res as T) ?? fallback;
-    if (res?.data) return (res.data as T) ?? fallback;
-    return res as T;
-  };
-
   const fetchConfigs = useCallback(async () => {
     setLoading(true);
     try {
       const res = await flaggingSetApi.getAllFlaggingConfigs();
-      const data = unwrap<FlaggingSetConfig[]>(res, []);
-      setConfigs(Array.isArray(data) ? data : []);
-    } catch (err: any) {
+      setConfigs(toConfigs(res));
+    } catch (err) {
       toast({
         title: "Lỗi tải dữ liệu",
         description:
-          err.response?.data?.message ||
-          "Không thể tải danh sách cấu hình flagging.",
+          getErrorMessage(err, "Không thể tải danh sách cấu hình flagging."),
         status: "error",
         duration: 4000,
         isClosable: true,
@@ -77,12 +75,11 @@ export const useFlaggingSets = () => {
         isClosable: true,
       });
       await fetchConfigs();
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "Tạo thất bại",
         description:
-          err.response?.data?.message ||
-          "Không thể tạo cấu hình flagging. Vui lòng thử lại.",
+          getErrorMessage(err, "Không thể tạo cấu hình flagging. Vui lòng thử lại."),
         status: "error",
         duration: 4000,
         isClosable: true,
@@ -113,12 +110,11 @@ export const useFlaggingSets = () => {
         isClosable: true,
       });
       await fetchConfigs();
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "Cập nhật thất bại",
         description:
-          err.response?.data?.message ||
-          "Không thể cập nhật cấu hình flagging.",
+          getErrorMessage(err, "Không thể cập nhật cấu hình flagging."),
         status: "error",
         duration: 4000,
         isClosable: true,

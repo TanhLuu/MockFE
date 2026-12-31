@@ -56,7 +56,7 @@ const StyledTypography = styled(Typography)<{ ownerState: MDTypographyProps }>(
       dark: "linear-gradient(195deg, #42424a, #191919)",
     };
 
-    let colorValue = color ? colors[color] || color : colors.dark;
+    const colorValue = color ? colors[color] || color : colors.dark;
     
     if (textGradient && color && gradientColors[color]) {
       return {

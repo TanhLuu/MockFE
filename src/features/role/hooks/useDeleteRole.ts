@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { roleApi } from "../api/roleApi";
+import { getErrorMessage } from "../../../utils/errorMessage";
 
 export const useDeleteRole = () => {
   const [loading, setLoading] = useState(false);
@@ -16,8 +17,8 @@ export const useDeleteRole = () => {
       await roleApi.deleteRole(roleCode);
       toast.success("✅ Xóa role thành công!");
       onSuccess?.();
-    } catch (err: any) {
-      const msg = err.response?.data?.message || "❌ Không thể xóa role!";
+    } catch (err) {
+      const msg = getErrorMessage(err, "❌ Không thể xóa role!");
       toast.error(msg);
     } finally {
       setLoading(false);

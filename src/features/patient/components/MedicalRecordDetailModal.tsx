@@ -72,6 +72,8 @@ const MedicalRecordDetailModal: React.FC<Props> = ({
     if (isOpen && patientId) {
       loadDetail();
     }
+    // Loads once per opened record; the loader is recreated on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, patientId, refreshKey]);
 
   const loadDetail = async () => {
@@ -79,7 +81,7 @@ const MedicalRecordDetailModal: React.FC<Props> = ({
     try {
       const data = await getRecordDetail(patientId);
       setDetail(data);
-    } catch (err) {
+    } catch {
       // Error đã được xử lý trong hook
       setDetail(null);
     } finally {
@@ -93,7 +95,7 @@ const MedicalRecordDetailModal: React.FC<Props> = ({
       await createTestOrderForPatient(patientId);
       await loadDetail(); // Reload để hiển thị đơn mới
       await onTestOrderCreated?.();
-    } catch (err) {
+    } catch {
       // Error đã được xử lý trong hook
     } finally {
       setIsCreating(false);

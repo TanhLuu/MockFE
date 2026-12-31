@@ -4,6 +4,7 @@ import { useToast } from "@chakra-ui/react";
 import { testOrderApi } from "../api/testOrderApi";
 import { flaggingSetApi } from "../api/flaggingSetApi";
 import { getUserInfo } from "../../../utils/jwtHelper";
+import { getErrorMessage } from "../../../utils/errorMessage";
 
 // Interfaces ---------------------------------------------------
 
@@ -73,7 +74,7 @@ export interface CreateTestOrderForPatientRequest {
 }
 
 export interface ModifyTestOrderRequest {
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 // Hook ---------------------------------------------------------
@@ -83,7 +84,7 @@ export const useTestOrders = () => {
   const [loading, setLoading] = useState(false);
 
   // CREATE TEST ORDER (NEW PATIENT)
-  const createTestOrder = async (data: any) => {
+  const createTestOrder = async (data: unknown) => {
     try {
       await testOrderApi.createTestOrder(data);
       toast({
@@ -91,10 +92,10 @@ export const useTestOrders = () => {
         description: "Tạo đơn xét nghiệm cho bệnh nhân mới thành công!",
         status: "success",
       });
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "Tạo thất bại",
-        description: err.response?.data?.message || "Không thể tạo đơn xét nghiệm.",
+        description: getErrorMessage(err, "Không thể tạo đơn xét nghiệm."),
         status: "error",
       });
       throw err;
@@ -114,10 +115,10 @@ export const useTestOrders = () => {
         description: "Tạo đơn xét nghiệm thành công!",
         status: "success",
       });
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "Tạo thất bại",
-        description: err.response?.data?.message || "Không thể tạo đơn xét nghiệm.",
+        description: getErrorMessage(err, "Không thể tạo đơn xét nghiệm."),
         status: "error",
       });
       throw err;
@@ -129,14 +130,11 @@ export const useTestOrders = () => {
     try {
       const res = await testOrderApi.getTestOrderDetail(testOrderId);
       return res?.data ?? res;
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "Lỗi tải dữ liệu",
         description:
-          err.response?.data?.message ||
-          err.response?.data?.Message ||
-          err.message ||
-          "Không thể tải chi tiết đơn xét nghiệm.",
+          getErrorMessage(err, "Không thể tải chi tiết đơn xét nghiệm."),
         status: "error",
       });
       throw err;
@@ -149,14 +147,11 @@ export const useTestOrders = () => {
     try {
       const res = await testOrderApi.getAllTestOrders();
       return res?.data ?? res;
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "Lỗi tải dữ liệu",
         description:
-          err.response?.data?.message ||
-          err.response?.data?.Message ||
-          err.message ||
-          "Không thể tải danh sách đơn xét nghiệm.",
+          getErrorMessage(err, "Không thể tải danh sách đơn xét nghiệm."),
         status: "error",
       });
       throw err;
@@ -178,10 +173,10 @@ export const useTestOrders = () => {
         description: "Cập nhật đơn xét nghiệm thành công!",
         status: "success",
       });
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "Cập nhật thất bại",
-        description: err.response?.data?.message || "Không thể cập nhật đơn xét nghiệm.",
+        description: getErrorMessage(err, "Không thể cập nhật đơn xét nghiệm."),
         status: "error",
       });
       throw err;
@@ -198,11 +193,11 @@ export const useTestOrders = () => {
         description: "Kết quả xét nghiệm đã được cập nhật flag.",
         status: "success",
       });
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "Áp dụng thất bại",
         description:
-          err.response?.data?.message || "Không thể áp dụng flag cho kết quả xét nghiệm.",
+          getErrorMessage(err, "Không thể áp dụng flag cho kết quả xét nghiệm."),
         status: "error",
       });
       throw err;
@@ -232,11 +227,11 @@ export const useTestOrders = () => {
         description: "File danh sách đơn xét nghiệm đã được tải về.",
         status: "success",
       });
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "Xuất Excel thất bại",
         description:
-          err.response?.data?.message || "Không thể xuất danh sách đơn xét nghiệm.",
+          getErrorMessage(err, "Không thể xuất danh sách đơn xét nghiệm."),
         status: "error",
       });
     }
@@ -253,11 +248,11 @@ export const useTestOrders = () => {
         description: "File PDF đơn xét nghiệm đã được tải về.",
         status: "success",
       });
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "In PDF thất bại",
         description:
-          err.response?.data?.message || "Không thể tải PDF cho đơn xét nghiệm này.",
+          getErrorMessage(err, "Không thể tải PDF cho đơn xét nghiệm này."),
         status: "error",
       });
     }
@@ -272,10 +267,10 @@ export const useTestOrders = () => {
         description: "Xóa đơn xét nghiệm thành công!",
         status: "success",
       });
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "Xóa thất bại",
-        description: err.response?.data?.message || "Không thể xóa đơn xét nghiệm.",
+        description: getErrorMessage(err, "Không thể xóa đơn xét nghiệm."),
         status: "error",
       });
       throw err;
@@ -302,11 +297,11 @@ const reviewTestOrder = async (
       description: "Review đơn xét nghiệm thành công.",
       status: "success",
     });
-  } catch (err: any) {
+  } catch (err) {
     toast({
       title: "Review thất bại",
       description:
-        err.response?.data?.message || "Không thể review đơn xét nghiệm.",
+        getErrorMessage(err, "Không thể review đơn xét nghiệm."),
       status: "error",
     });
 

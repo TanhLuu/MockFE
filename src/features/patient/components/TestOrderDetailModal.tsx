@@ -144,6 +144,8 @@ const TestOrderDetailModal: React.FC<Props> = ({
 
   useEffect(() => {
     if (isOpen && testOrderId) loadDetail();
+    // Loads once per opened record; the loader is recreated on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, testOrderId]);
 
   const loadDetail = async () => {
@@ -646,7 +648,9 @@ const TestOrderDetailModal: React.FC<Props> = ({
 
                       await loadDetail();
                       onSuccess?.();
-                    } catch { }
+                    } catch {
+                      // The hook has already shown the error.
+                    }
                   }}
                   isLoading={loading}
                   loadingText="Đang xử lý..."
@@ -678,7 +682,9 @@ const TestOrderDetailModal: React.FC<Props> = ({
                       await reviewTestOrder(testOrderId);
                       await loadDetail();
                       onSuccess?.();
-                    } catch { }
+                    } catch {
+                      // The hook has already shown the error.
+                    }
                   }}
                 >
                   Xác nhận kết quả

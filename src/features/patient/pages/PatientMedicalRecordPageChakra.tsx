@@ -177,7 +177,7 @@ const PatientMedicalRecordPageChakra: React.FC = () => {
       await deleteRecord(selectedPatientId);
       onDeleteClose();
       setSelectedPatientId("");
-    } catch (err) {
+    } catch {
       // Error đã được xử lý trong hook
     }
   };

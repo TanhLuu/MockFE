@@ -9,9 +9,7 @@ pipeline {
 
     stage('Checkout') {
       steps {
-        git branch: "${env.BRANCH_NAME}",
-            credentialsId: 'gitlab_token',
-            url: 'https://git.fa.edu.vn/hcm25_cpl_net_08/team03/mockproject_fe.git'
+        checkout scm
       }
     }
 
@@ -22,7 +20,7 @@ pipeline {
           echo =======================================
           echo Installing dependencies...
           echo =======================================
-          npm ci || npm install
+          npm ci
         '''
       }
     }
@@ -54,7 +52,7 @@ stage('Run Tests') {
       echo =======================================
       echo Running tests...
       echo =======================================
-      npm run test -- --reporter=dot || exit 0
+      npm run test -- --run --reporter=dot
     '''
   }
 }

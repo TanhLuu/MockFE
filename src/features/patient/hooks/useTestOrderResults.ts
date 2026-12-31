@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useToast } from "@chakra-ui/react";
-import { testOrderResultApi } from "../api/testOrderResultApi";
+import { testOrderResultApi, type SyncTestResultRequest } from "../api/testOrderResultApi";
+import { getErrorMessage } from "../../../utils/errorMessage";
 
 export const useTestOrderResults = () => {
   const toast = useToast();
@@ -29,12 +30,11 @@ export const useTestOrderResults = () => {
         duration: 2500,
         isClosable: true,
       });
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "Tạo thất bại",
         description:
-          err.response?.data?.message ||
-          "Không thể tạo kết quả xét nghiệm.",
+          getErrorMessage(err, "Không thể tạo kết quả xét nghiệm."),
         status: "error",
         duration: 2500,
         isClosable: true,
@@ -46,8 +46,34 @@ export const useTestOrderResults = () => {
     }
   };
 
+  const syncTestResult = async (data: SyncTestResultRequest) => {
+    setLoading(true);
+    try {
+      await testOrderResultApi.syncResult(data);
+      toast({
+        title: "Thành công",
+        description: "Đồng bộ kết quả xét nghiệm thành công!",
+        status: "success",
+        duration: 2500,
+        isClosable: true,
+      });
+    } catch (err) {
+      toast({
+        title: "Đồng bộ thất bại",
+        description: getErrorMessage(err, "Không thể đồng bộ kết quả xét nghiệm."),
+        status: "error",
+        duration: 2500,
+        isClosable: true,
+      });
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return {
     loading,
     createTestOrderResult,
+    syncTestResult,
   };
 };

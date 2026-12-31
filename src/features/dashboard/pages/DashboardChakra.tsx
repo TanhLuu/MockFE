@@ -97,6 +97,9 @@ const DashboardChakra: React.FC = () => {
               >
                 Welcome back! Here's what's happening in your lab today.
               </Text>
+              <Text color="whiteAlpha.800" fontSize="sm">
+                Sample figures: the backend has no statistics endpoint yet.
+              </Text>
             </VStack>
             <Text 
               color="whiteAlpha.800" 

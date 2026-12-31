@@ -82,6 +82,8 @@ const UpdateMedicalRecordModal: React.FC<Props> = ({
     if (isOpen && patientId) {
       loadPatientDetail();
     }
+    // Loads once per opened record; the loader is recreated on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, patientId]);
 
   const loadPatientDetail = async () => {
@@ -104,7 +106,7 @@ const UpdateMedicalRecordModal: React.FC<Props> = ({
         patient: {
           fullName: detail.patientName || "",
           dateOfBirth: convertDateForInput(detail.dateOfBirth),
-          gender: "Male", // Default, sẽ cần lấy từ API nếu có
+          gender: detail.gender?.toLowerCase() === "female" ? "Female" : "Male",
           phoneNumber: detail.phoneNumber || "",
           userId: detail.patientId,
           address: detail.address || "",
@@ -148,7 +150,7 @@ const UpdateMedicalRecordModal: React.FC<Props> = ({
       await updateRecord(patientId, form);
       onSuccess?.();
       onClose();
-    } catch (err) {
+    } catch {
       // Error đã được xử lý trong hook
     } finally {
       setLoading(false);

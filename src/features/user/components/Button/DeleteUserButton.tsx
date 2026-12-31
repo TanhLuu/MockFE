@@ -6,6 +6,7 @@ import { userApi } from "../../api/userApi";
 import { getCurrentUserId } from "../../../../utils/tokenUtils";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "../../../user/styles/DeleteUserButton.css";
+import { getErrorMessage } from "../../../../utils/errorMessage";
 
 interface DeleteUserButtonProps {
   userId: string;
@@ -30,8 +31,8 @@ const DeleteUserButton: React.FC<DeleteUserButtonProps> = ({ userId, fullName })
       await userApi.deleteUserPermanently(userId);
       alert("✅ Tài khoản đã bị xóa vĩnh viễn khỏi hệ thống!");
       navigate("/UserManagement");
-    } catch (error: any) {
-      alert(error?.response?.data?.message || "❌ Không thể xóa tài khoản. Vui lòng thử lại!");
+    } catch (error) {
+      alert(getErrorMessage(error, "❌ Không thể xóa tài khoản. Vui lòng thử lại!"));
     } finally {
       setIsDeleting(false);
       setShowConfirm(false);

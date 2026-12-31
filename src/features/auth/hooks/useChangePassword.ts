@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { authApi } from "../api/authApi";
+import { getErrorMessage } from "../../../utils/errorMessage";
 
 export const useChangePassword = () => {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -63,8 +64,8 @@ export const useChangePassword = () => {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || "Failed to change password";
+    } catch (err) {
+      const errorMessage = getErrorMessage(err, "Failed to change password");
       setError(errorMessage);
       toast.error(errorMessage);
     } finally {

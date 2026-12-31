@@ -40,7 +40,7 @@ describe("useLogout", () => {
     expect(result.current.loading).toBe(false);
   });
 
-  it("should handle logout failure without clearing tokens", async () => {
+  it("should end the local session even when the API fails", async () => {
     localStorage.setItem("accessToken", "a1");
     localStorage.setItem("refreshToken", "r1");
     (logoutApi as Mock).mockRejectedValueOnce(new Error("API Error"));
@@ -51,9 +51,9 @@ describe("useLogout", () => {
       await result.current.logout({ refreshToken: "r1" });
     });
 
-    expect(localStorage.getItem("accessToken")).toBe("a1");
-    expect(localStorage.getItem("refreshToken")).toBe("r1");
-    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(localStorage.getItem("accessToken")).toBeNull();
+    expect(localStorage.getItem("refreshToken")).toBeNull();
+    expect(mockNavigate).toHaveBeenCalledWith("/");
     expect(result.current.loading).toBe(false);
   });
 });

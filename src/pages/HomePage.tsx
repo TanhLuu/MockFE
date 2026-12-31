@@ -15,11 +15,8 @@ import {
 
 } from "@heroicons/react/24/outline";
 
-// @ts-ignore: CSS module declarations are not present in this project
 import "swiper/css";
-// @ts-ignore: CSS module declarations are not present in this project
 import "swiper/css/navigation";
-// @ts-ignore: CSS module declarations are not present in this project
 import "swiper/css/pagination";
 
 

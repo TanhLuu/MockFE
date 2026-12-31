@@ -33,12 +33,10 @@ describe("🔑 privilegeApi", () => {
     expect(result).toEqual([]);
   });
 
-  it("🔴 trả về mảng rỗng khi lỗi xảy ra", async () => {
+  it("🔴 chuyển lỗi của API cho nơi gọi", async () => {
     (axiosClient.get as any).mockRejectedValue(new Error("Network error"));
 
-    try {
-      await privilegeApi.getAllPrivileges();
-    } catch {}
+    await expect(privilegeApi.getAllPrivileges()).rejects.toThrow("Network error");
 
     expect(axiosClient.get).toHaveBeenCalledWith("/iam/privilege");
   });

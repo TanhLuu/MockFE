@@ -1,213 +1,85 @@
 // src/routes/AppRoutes.tsx
-import React from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
-
-import LoginPageChakra from "../features/auth/pages/LoginPageChakra";
-import ForgotPasswordPageChakra from "../features/auth/pages/ForgotPasswordPageChakra";
-import ResetPasswordPageChakra from "../features/auth/pages/ResetPasswordPageChakra";
-import DashboardChakra from "../features/dashboard/pages/DashboardChakra";
-import UpdateUserProfileChakra from "../features/user/pages/UpdateUserProfileChakra";
-import CreateUserChakra from "../features/user/pages/CreateUserChakra";
-import UserManagementPageChakra from "../features/user/pages/UserManagementPageChakra";
-import RoleManagementPageChakra from "../features/role/pages/RoleManagementPageChakra";
-import CreateRolePageChakra from "../features/role/pages/CreateRolePageChakra";
-import UpdateRolePageChakra from "../features/role/pages/UpdateRolePageChakra";
-import ProfilePageChakra from "../features/user/pages/ProfilePageChakra";
+import React, { lazy, Suspense } from "react";
+import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 
 import PrivateRoute from "./PrivateRoute";
+import ChakraLayout from "../layouts/ChakraLayout";
 import DashboardLayoutChakra from "../layouts/DashboardLayoutChakra";
 
-import PatientMedicalRecordPageChakra from "../features/patient/pages/PatientMedicalRecordPageChakra";
-import FlaggingSetManagementPage from "../features/flagging/pages/FlaggingSetManagementPage";
-import TestOrdersPage from "../features/patient/pages/TestOrdersPage";
-import HomePage from "../pages/HomePage";
+const HomePage = lazy(() => import("../pages/HomePage"));
+const LoginPage = lazy(() => import("../features/auth/pages/LoginPageChakra"));
+const ForgotPasswordPage = lazy(() => import("../features/auth/pages/ForgotPasswordPageChakra"));
+const ResetPasswordPage = lazy(() => import("../features/auth/pages/ResetPasswordPageChakra"));
+const DashboardPage = lazy(() => import("../features/dashboard/pages/DashboardChakra"));
+const UserManagementPage = lazy(() => import("../features/user/pages/UserManagementPageChakra"));
+const CreateUserPage = lazy(() => import("../features/user/pages/CreateUserChakra"));
+const UpdateUserPage = lazy(() => import("../features/user/pages/UpdateUserProfileChakra"));
+const ProfilePage = lazy(() => import("../features/user/pages/ProfilePageChakra"));
+const RoleManagementPage = lazy(() => import("../features/role/pages/RoleManagementPageChakra"));
+const CreateRolePage = lazy(() => import("../features/role/pages/CreateRolePageChakra"));
+const UpdateRolePage = lazy(() => import("../features/role/pages/UpdateRolePageChakra"));
+const MedicalRecordsPage = lazy(
+  () => import("../features/patient/pages/PatientMedicalRecordPageChakra")
+);
+const TestOrdersPage = lazy(() => import("../features/patient/pages/TestOrdersPage"));
+const FlaggingSetsPage = lazy(
+  () => import("../features/flagging/pages/FlaggingSetManagementPage")
+);
 
-import ChakraLayout from "../layouts/ChakraLayout";
+const AuthPages: React.FC = () => (
+  <ChakraLayout>
+    <Suspense fallback={null}>
+      <Outlet />
+    </Suspense>
+  </ChakraLayout>
+);
 
+const SignedInPages: React.FC = () => (
+  <PrivateRoute>
+    <ChakraLayout>
+      <DashboardLayoutChakra>
+        <Suspense fallback={null}>
+          <Outlet />
+        </Suspense>
+      </DashboardLayoutChakra>
+    </ChakraLayout>
+  </PrivateRoute>
+);
 
-const AppRoutes: React.FC = () => {
-  return (
-    <Routes>
-      
-      {/* ⭐ HomePage – KHÔNG dùng Chakra */}
-      <Route path="/" element={<HomePage />} />
+const AppRoutes: React.FC = () => (
+  <Routes>
+    {/* The home page is styled without Chakra. */}
+    <Route
+      path="/"
+      element={
+        <Suspense fallback={null}>
+          <HomePage />
+        </Suspense>
+      }
+    />
 
-      {/* ⭐ Login + Auth pages – DÙNG Chakra nên bọc */}
-      <Route
-        path="/login"
-        element={
-          <ChakraLayout>
-            <LoginPageChakra />
-          </ChakraLayout>
-        }
-      />
+    <Route element={<AuthPages />}>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+    </Route>
 
-      <Route
-        path="/forgot-password"
-        element={
-          <ChakraLayout>
-            <ForgotPasswordPageChakra />
-          </ChakraLayout>
-        }
-      />
+    <Route element={<SignedInPages />}>
+      <Route path="/dashboard" element={<DashboardPage />} />
+      <Route path="/UserManagement" element={<UserManagementPage />} />
+      <Route path="/CreateUser" element={<CreateUserPage />} />
+      <Route path="/UpdateUserProfile/:id" element={<UpdateUserPage />} />
+      <Route path="/Profile" element={<ProfilePage />} />
+      <Route path="/RoleManagement" element={<RoleManagementPage />} />
+      <Route path="/CreateRole" element={<CreateRolePage />} />
+      <Route path="/UpdateRole/:roleCode" element={<UpdateRolePage />} />
+      <Route path="/PatientMedicalRecords" element={<MedicalRecordsPage />} />
+      <Route path="/TestOrders" element={<TestOrdersPage />} />
+      <Route path="/FlaggingSets" element={<FlaggingSetsPage />} />
+    </Route>
 
-      <Route
-        path="/reset-password"
-        element={
-          <ChakraLayout>
-            <ResetPasswordPageChakra />
-          </ChakraLayout>
-        }
-      />
-
-      {/* ⭐ Protected routes – tất cả đều dùng Chakra */}
-      <Route
-        path="/dashboard"
-        element={
-          <PrivateRoute>
-            <ChakraLayout>
-              <DashboardLayoutChakra>
-                <DashboardChakra />
-              </DashboardLayoutChakra>
-            </ChakraLayout>
-          </PrivateRoute>
-        }
-      />
-
-      {/* Các route còn lại giữ nguyên nhưng thêm ChakraLayout */}
-      <Route
-        path="/UserManagement"
-        element={
-          <PrivateRoute>
-            <ChakraLayout>
-              <DashboardLayoutChakra>
-                <UserManagementPageChakra />
-              </DashboardLayoutChakra>
-            </ChakraLayout>
-          </PrivateRoute>
-        }
-      />
-
-      <Route
-        path="/UpdateUserProfile/:id"
-        element={
-          <PrivateRoute>
-            <ChakraLayout>
-              <DashboardLayoutChakra>
-                <UpdateUserProfileChakra />
-              </DashboardLayoutChakra>
-            </ChakraLayout>
-          </PrivateRoute>
-        }
-      />
-
-      <Route
-        path="/CreateUser"
-        element={
-          <PrivateRoute>
-            <ChakraLayout>
-              <DashboardLayoutChakra>
-                <CreateUserChakra />
-              </DashboardLayoutChakra>
-            </ChakraLayout>
-          </PrivateRoute>
-        }
-      />
-
-      <Route
-        path="/RoleManagement"
-        element={
-          <PrivateRoute>
-            <ChakraLayout>
-              <DashboardLayoutChakra>
-                <RoleManagementPageChakra />
-              </DashboardLayoutChakra>
-            </ChakraLayout>
-          </PrivateRoute>
-        }
-      />
-
-      <Route
-        path="/CreateRole"
-        element={
-          <PrivateRoute>
-            <ChakraLayout>
-              <DashboardLayoutChakra>
-                <CreateRolePageChakra />
-              </DashboardLayoutChakra>
-            </ChakraLayout>
-          </PrivateRoute>
-        }
-      />
-
-      <Route
-        path="/UpdateRole/:roleCode"
-        element={
-          <PrivateRoute>
-            <ChakraLayout>
-              <DashboardLayoutChakra>
-                <UpdateRolePageChakra />
-              </DashboardLayoutChakra>
-            </ChakraLayout>
-          </PrivateRoute>
-        }
-      />
-
-      <Route
-        path="/Profile"
-        element={
-          <PrivateRoute>
-            <ChakraLayout>
-              <DashboardLayoutChakra>
-                <ProfilePageChakra />
-              </DashboardLayoutChakra>
-            </ChakraLayout>
-          </PrivateRoute>
-        }
-      />
-
-      <Route
-        path="/PatientMedicalRecords"
-        element={
-          <PrivateRoute>
-            <ChakraLayout>
-              <DashboardLayoutChakra>
-                <PatientMedicalRecordPageChakra />
-              </DashboardLayoutChakra>
-            </ChakraLayout>
-          </PrivateRoute>
-        }
-      />
-
-      <Route
-        path="/FlaggingSets"
-        element={
-          <PrivateRoute>
-            <ChakraLayout>
-              <DashboardLayoutChakra>
-                <FlaggingSetManagementPage />
-              </DashboardLayoutChakra>
-            </ChakraLayout>
-          </PrivateRoute>
-        }
-      />
-
-      <Route
-        path="/TestOrders"
-        element={
-          <PrivateRoute>
-            <ChakraLayout>
-              <DashboardLayoutChakra>
-                <TestOrdersPage />
-              </DashboardLayoutChakra>
-            </ChakraLayout>
-          </PrivateRoute>
-        }
-      />
-
-      <Route path="*" element={<Navigate to="/dashboard" />} />
-    </Routes>
-  );
-};
+    <Route path="*" element={<Navigate to="/dashboard" replace />} />
+  </Routes>
+);
 
 export default AppRoutes;

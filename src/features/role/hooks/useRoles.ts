@@ -2,6 +2,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { roleApi, type Role } from "../api/roleApi";
 import { toast } from "react-toastify";
+import { getErrorMessage } from "../../../utils/errorMessage";
 
 export const useRoles = () => {
   const [roles, setRoles] = useState<Role[]>([]);
@@ -14,8 +15,8 @@ export const useRoles = () => {
       const data = await roleApi.getAllRoles();
       setRoles(data || []);
       setError(null);
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || err.message || "Lỗi khi tải danh sách roles";
+    } catch (err) {
+      const errorMessage = getErrorMessage(err, "Lỗi khi tải danh sách roles");
       setError(errorMessage);
       toast.error(errorMessage);
     } finally {

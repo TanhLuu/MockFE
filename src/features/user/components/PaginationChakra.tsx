@@ -69,8 +69,7 @@ const PaginationChakra: React.FC<PaginationChakraProps> = ({
 
           {/* Pagination Controls */}
           <HStack spacing={2}>
-            <Box
-              as={motion.div}
+            <motion.div
               whileHover={{ scale: 1.1, x: -3 }}
               whileTap={{ scale: 0.9 }}
             >
@@ -82,23 +81,21 @@ const PaginationChakra: React.FC<PaginationChakraProps> = ({
                 variant="ghost"
                 colorScheme="brand"
               />
-            </Box>
+            </motion.div>
 
             {getPageNumbers().map((page, index) => (
               <React.Fragment key={index}>
                 {page === "..." ? (
-                  <Box
-                    as={motion.div}
+                  <motion.div
                     animate={{ y: [0, -5, 0] }}
-                    transition={{ duration: 1, repeat: Infinity } as any}
+                    transition={{ duration: 1, repeat: Infinity }}
                   >
                     <Text px={2} color="gray.400">
                       ...
                     </Text>
-                  </Box>
+                  </motion.div>
                 ) : (
-                  <Box
-                    as={motion.div}
+                  <motion.div
                     whileHover={{ scale: 1.2, y: -3 }}
                     whileTap={{ scale: 0.9 }}
                     animate={
@@ -108,7 +105,7 @@ const PaginationChakra: React.FC<PaginationChakraProps> = ({
                           }
                         : {}
                     }
-                    transition={{ duration: 0.5 } as any}
+                    transition={{ duration: 0.5 }}
                   >
                     <Button
                       size="sm"
@@ -119,13 +116,12 @@ const PaginationChakra: React.FC<PaginationChakraProps> = ({
                     >
                       {page}
                     </Button>
-                  </Box>
+                  </motion.div>
                 )}
               </React.Fragment>
             ))}
 
-            <Box
-              as={motion.div}
+            <motion.div
               whileHover={{ scale: 1.1, x: 3 }}
               whileTap={{ scale: 0.9 }}
             >
@@ -137,7 +133,7 @@ const PaginationChakra: React.FC<PaginationChakraProps> = ({
                 variant="ghost"
                 colorScheme="brand"
               />
-            </Box>
+            </motion.div>
           </HStack>
         </Flex>
       </Box>

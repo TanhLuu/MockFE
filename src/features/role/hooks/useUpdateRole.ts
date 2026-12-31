@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { roleApi, type UpdateRolePayload, type Role, type Privilege } from "../api/roleApi";
+import { getErrorMessage } from "../../../utils/errorMessage";
 
 export const useUpdateRole = (initialRole: Role | null) => {
   const navigate = useNavigate();
@@ -67,8 +68,8 @@ export const useUpdateRole = (initialRole: Role | null) => {
       await roleApi.updateRole(formData);
       toast.success("✅ Cập nhật role thành công!");
       navigate("/RoleManagement");
-    } catch (err: any) {
-      const msg = err.response?.data?.message || "❌ Không thể cập nhật role!";
+    } catch (err) {
+      const msg = getErrorMessage(err, "❌ Không thể cập nhật role!");
       toast.error(msg);
       setErrors({ submit: msg });
     } finally {

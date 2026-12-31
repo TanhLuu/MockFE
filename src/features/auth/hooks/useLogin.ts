@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authApi } from "../api/authApi";
+import { getErrorMessage } from "../../../utils/errorMessage";
 
 interface LoginData {
   email: string;
@@ -33,8 +34,8 @@ export const useLogin = () => {
 
       // 🚀 Chuyển sang trang Dashboard
       navigate("/dashboard");
-    } catch (err: any) {
-      setError(err.response?.data?.message || "Invalid email or password");
+    } catch (err) {
+      setError(getErrorMessage(err, "Invalid email or password"));
     } finally {
       setLoading(false);
     }

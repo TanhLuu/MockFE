@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { userApi, type User } from "../api/userApi";
@@ -21,8 +22,8 @@ export const useUsers = () => {
 
       setUsers(sortedData);
       setError(null);
-    } catch (err: any) {
-      if (err?.response?.status === 401) {
+    } catch (err) {
+      if (isAxiosError(err) && err.response?.status === 401) {
         setError("Session expired. Please login again.");
         localStorage.removeItem("accessToken");
         localStorage.removeItem("refreshToken");

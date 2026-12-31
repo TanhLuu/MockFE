@@ -1,6 +1,7 @@
 // src/features/role/hooks/usePrivileges.ts
 import { useEffect, useState, useCallback } from "react";
 import { privilegeApi, type Privilege } from "../api/privilegeApi";
+import { getErrorMessage } from "../../../utils/errorMessage";
 
 export const usePrivileges = () => {
   const [privileges, setPrivileges] = useState<Privilege[]>([]);
@@ -13,8 +14,8 @@ export const usePrivileges = () => {
       const data = await privilegeApi.getAllPrivileges();
       setPrivileges(data);
       setError(null);
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || "Lỗi khi tải danh sách privileges";
+    } catch (err) {
+      const errorMessage = getErrorMessage(err, "Lỗi khi tải danh sách privileges");
       setError(errorMessage);
     } finally {
       setLoading(false);

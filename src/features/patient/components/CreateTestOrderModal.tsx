@@ -112,7 +112,7 @@ const CreateTestOrderModal: React.FC<Props> = ({
       const user = getUserInfo();
       const dateOfBirth = convertToMMDDYYYY(form.patient.dateOfBirth);
       
-      const patientData: any = {
+      const patientData: Record<string, string> = {
         fullName: form.patient.fullName,
         dateOfBirth: dateOfBirth,
         gender: form.patient.gender.toLowerCase(),
@@ -154,7 +154,7 @@ const CreateTestOrderModal: React.FC<Props> = ({
       setErrors({});
       onSuccess?.();
       onClose();
-    } catch (err) {
+    } catch {
       // Error đã được xử lý trong hook
     }
   };

@@ -64,7 +64,7 @@ const CityParticlesBackground = forwardRef(({ imageSrc = "/backgrounds/lab.jpg" 
     <div
       className={`city-bg ${phase}`}
       aria-hidden
-      style={{ ['--bg-url' as any]: `url('${bgUrl}')` }}
+      style={{ '--bg-url': `url('${bgUrl}')` } as React.CSSProperties}
     >
       {particles.map((p, index) => (
         <div
@@ -73,14 +73,14 @@ const CityParticlesBackground = forwardRef(({ imageSrc = "/backgrounds/lab.jpg" 
           style={{
             width: `${p.size}px`,
             height: `${p.size}px`,
-            ['--sx' as any]: `${p.sx}vw`,
-            ['--ex' as any]: phase === 'gathering' ? `${targetPos.x}vw` : `${p.ex}vw`,
-            ['--sy' as any]: `${p.sy}vh`,
-            ['--ey' as any]: phase === 'gathering' ? `${targetPos.y}vh` : `${p.ey}vh`,
-            ['--dur' as any]: phase === 'gathering' ? '500ms' : `${p.dur}ms`, // Faster for gathering
-            ['--delay' as any]: phase === 'gathering' ? '0ms' : `${p.delay}ms`,
+            '--sx': `${p.sx}vw`,
+            '--ex': phase === 'gathering' ? `${targetPos.x}vw` : `${p.ex}vw`,
+            '--sy': `${p.sy}vh`,
+            '--ey': phase === 'gathering' ? `${targetPos.y}vh` : `${p.ey}vh`,
+            '--dur': phase === 'gathering' ? '500ms' : `${p.dur}ms`, // Faster for gathering
+            '--delay': phase === 'gathering' ? '0ms' : `${p.delay}ms`,
             animationTimingFunction: phase === 'gathering' ? 'ease-in' : 'linear',
-          }}
+          } as React.CSSProperties}
         >
           <div className="circle" />
           <div className="trail" /> {/* New trail element */}

@@ -6,7 +6,7 @@
 import { forwardRef, type ReactNode } from "react";
 import Button from "@mui/material/Button";
 import type { ButtonProps } from "@mui/material/Button";
-import { styled } from "@mui/material/styles";
+import { styled, type CSSObject } from "@mui/material/styles";
 
 interface MDButtonProps extends Omit<ButtonProps, 'color' | 'variant'> {
   color?: "white" | "primary" | "secondary" | "info" | "success" | "warning" | "error" | "light" | "dark";
@@ -20,7 +20,7 @@ interface MDButtonProps extends Omit<ButtonProps, 'color' | 'variant'> {
 const StyledButton = styled(Button)<{ ownerState: MDButtonProps }>(({ theme, ownerState }) => {
   const { color, variant, size, circular, iconOnly } = ownerState;
 
-  const colors: Record<string, any> = {
+  const colors: Record<string, { main: string; dark?: string; focus?: string }> = {
     white: { main: "#ffffff", focus: "#f0f0f0" },
     primary: theme.palette.primary,
     secondary: theme.palette.secondary,
@@ -62,17 +62,19 @@ const StyledButton = styled(Button)<{ ownerState: MDButtonProps }>(({ theme, own
 
   const buttonSize = size ? sizes[size] : sizes.medium;
 
-  let styles: any = {
+  const hover: CSSObject = {
+    boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.15)",
+    transform: "translateY(-1px)",
+  };
+
+  let styles: CSSObject = {
     ...buttonSize,
     borderRadius: circular ? "50%" : "0.5rem",
     fontWeight: 600,
     textTransform: "none",
     boxShadow: "none",
     transition: "all 0.15s ease-in-out",
-    "&:hover": {
-      boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.15)",
-      transform: "translateY(-1px)",
-    },
+    "&:hover": hover,
   };
 
   if (iconOnly) {
@@ -93,7 +95,7 @@ const StyledButton = styled(Button)<{ ownerState: MDButtonProps }>(({ theme, own
       border: "none",
       boxShadow: `0px 4px 12px ${color && selectedColor ? selectedColor.main : theme.palette.info.main}40`,
       "&:hover": {
-        ...styles["&:hover"],
+        ...hover,
         background: color && gradients[color] ? gradients[color] : gradients.info,
         boxShadow: `0px 6px 16px ${color && selectedColor ? selectedColor.main : theme.palette.info.main}60`,
       },
@@ -104,7 +106,7 @@ const StyledButton = styled(Button)<{ ownerState: MDButtonProps }>(({ theme, own
       backgroundColor: selectedColor.main,
       color: color === "white" || color === "light" ? "#344767" : "#ffffff",
       "&:hover": {
-        ...styles["&:hover"],
+        ...hover,
         backgroundColor: selectedColor.focus || selectedColor.dark,
       },
     };
@@ -115,7 +117,7 @@ const StyledButton = styled(Button)<{ ownerState: MDButtonProps }>(({ theme, own
       borderColor: selectedColor.main,
       color: selectedColor.main,
       "&:hover": {
-        ...styles["&:hover"],
+        ...hover,
         backgroundColor: `${selectedColor.main}10`,
         borderColor: selectedColor.main,
       },
@@ -126,7 +128,7 @@ const StyledButton = styled(Button)<{ ownerState: MDButtonProps }>(({ theme, own
       backgroundColor: "transparent",
       color: selectedColor.main,
       "&:hover": {
-        ...styles["&:hover"],
+        ...hover,
         backgroundColor: `${selectedColor.main}10`,
       },
     };

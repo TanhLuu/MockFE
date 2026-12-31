@@ -8,12 +8,12 @@ export const patientApi = {
 
   // Tạo mới hồ sơ bệnh án
   // Note: Backend route là /api/medicalrecord/create nhưng qua Ocelot gateway có thể là /patient/medicalrecord/create
-  createMedicalRecord: (data: any) =>
+  createMedicalRecord: (data: unknown) =>
     axiosClient.post("/patient/medicalrecord/create", data),
 
   // Cập nhật hồ sơ bệnh án theo PatientId
   // PATCH /api/medicalrecord/update/by-patient/{patientId}
-  updateMedicalRecord: (patientId: string, data: any) =>
+  updateMedicalRecord: (patientId: string, data: unknown) =>
     axiosClient.patch(`/patient/medicalrecord/update/by-patient/${patientId}`, data),
 
   // Xóa hồ sơ bệnh án theo PatientId

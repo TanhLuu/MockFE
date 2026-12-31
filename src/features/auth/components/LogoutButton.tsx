@@ -15,11 +15,7 @@ const LogoutButton: React.FC<LogoutButtonProps> = () => {
 
   const handleLogoutClick = async () => {
     const refreshToken = localStorage.getItem("refreshToken") || "";
-    try {
-      await logout({ refreshToken });
-    } catch (error) {
-      // Logout error handled in useLogout hook
-    }
+    await logout({ refreshToken });
   };
 
   useEffect(() => {

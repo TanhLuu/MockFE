@@ -10,14 +10,13 @@ export const useLogout = () => {
   const logout = useCallback(async (data: LogoutRequest) => {
     setLoading(true);
     try {
-      await logoutApi(data); // Gọi API logout thật
-      // ✅ Chỉ xóa token khi API thành công
+      await logoutApi(data);
+    } catch {
+      // The session still ends on this device when the server cannot be reached.
+    } finally {
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
       navigate("/");
-    } catch (error) {
-      // Logout failed - do not clear tokens
-    } finally {
       setLoading(false);
     }
   }, [navigate]);

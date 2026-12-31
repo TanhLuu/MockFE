@@ -63,7 +63,7 @@ const UpdateRolePageChakra: React.FC = () => {
         if (foundRole) {
           setRole(foundRole);
         }
-      } catch (error) {
+      } catch {
         // Silent error handling
       } finally {
         setLoadingRole(false);

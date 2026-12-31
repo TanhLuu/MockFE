@@ -25,7 +25,7 @@ const ParticlesBackground: React.FC = () => {
   };
 
   const createParticle = (ww: number, wh: number): Particle => {
-    const particle: any = {
+    return {
       color: `rgba(255,255,255,${Math.random()})`,
       x: randomInt(0, ww),
       y: randomInt(0, wh),
@@ -36,42 +36,36 @@ const ParticlesBackground: React.FC = () => {
       vx: 0.3 * Math.random(),
       vy: 0.3 * Math.random(),
       radius: randomInt(2, 3),
+      float() {
+        this.x += this.vx * this.direction.x;
+        this.y += this.vy * this.direction.y;
+      },
+      changeDirection(axis) {
+        this.direction[axis] *= -1;
+      },
+      boundaryCheck(width, height) {
+        if (this.x >= width) {
+          this.x = width;
+          this.changeDirection("x");
+        } else if (this.x <= 0) {
+          this.x = 0;
+          this.changeDirection("x");
+        }
+        if (this.y >= height) {
+          this.y = height;
+          this.changeDirection("y");
+        } else if (this.y <= 0) {
+          this.y = 0;
+          this.changeDirection("y");
+        }
+      },
+      draw(ctx) {
+        ctx.beginPath();
+        ctx.fillStyle = this.color;
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, false);
+        ctx.fill();
+      },
     };
-
-    particle.float = function () {
-      this.x += this.vx * this.direction.x;
-      this.y += this.vy * this.direction.y;
-    };
-
-    particle.changeDirection = function (axis: "x" | "y") {
-      this.direction[axis] *= -1;
-    };
-
-    particle.boundaryCheck = function (width: number, height: number) {
-      if (this.x >= width) {
-        this.x = width;
-        this.changeDirection("x");
-      } else if (this.x <= 0) {
-        this.x = 0;
-        this.changeDirection("x");
-      }
-      if (this.y >= height) {
-        this.y = height;
-        this.changeDirection("y");
-      } else if (this.y <= 0) {
-        this.y = 0;
-        this.changeDirection("y");
-      }
-    };
-
-    particle.draw = function (ctx: CanvasRenderingContext2D) {
-      ctx.beginPath();
-      ctx.fillStyle = this.color;
-      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2, false);
-      ctx.fill();
-    };
-
-    return particle as Particle;
   };
 
   const createParticles = (count: number, ww: number, wh: number) => {
@@ -139,6 +133,8 @@ const ParticlesBackground: React.FC = () => {
       }
       window.removeEventListener("resize", handleResize);
     };
+    // The animation starts once and cleans up after itself.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

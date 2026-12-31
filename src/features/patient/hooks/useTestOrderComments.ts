@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useToast } from "@chakra-ui/react";
 import { testOrderCommentApi } from "../api/testOrderCommentApi";
+import { getErrorMessage } from "../../../utils/errorMessage";
 
 export interface CommentPayload {
   commentId: string;
@@ -28,10 +29,10 @@ export const useTestOrderComments = () => {
     try {
       await testOrderCommentApi.addComment(testOrderId, { content });
       notify("success", "Đã thêm bình luận");
-    } catch (err: any) {
+    } catch (err) {
       notify(
         "error",
-        err.response?.data?.message || "Không thể thêm bình luận. Thử lại."
+        getErrorMessage(err, "Không thể thêm bình luận. Thử lại.")
       );
       throw err;
     } finally {
@@ -50,10 +51,10 @@ export const useTestOrderComments = () => {
         newContent,
       });
       notify("success", "Đã cập nhật bình luận");
-    } catch (err: any) {
+    } catch (err) {
       notify(
         "error",
-        err.response?.data?.message || "Không thể cập nhật bình luận."
+        getErrorMessage(err, "Không thể cập nhật bình luận.")
       );
       throw err;
     } finally {
@@ -66,10 +67,10 @@ export const useTestOrderComments = () => {
     try {
       await testOrderCommentApi.deleteComment(testOrderId, commentId);
       notify("success", "Đã xóa bình luận");
-    } catch (err: any) {
+    } catch (err) {
       notify(
         "error",
-        err.response?.data?.message || "Không thể xóa bình luận."
+        getErrorMessage(err, "Không thể xóa bình luận.")
       );
       throw err;
     } finally {

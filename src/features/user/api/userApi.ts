@@ -3,10 +3,6 @@ import axiosClient from "../../../api/axiosClient";
 
 export interface Role {
   roleName: string;
-}
-
-export interface Role {
-  roleName: string;
   roleCode: string;
 }
 
@@ -52,7 +48,7 @@ export const userApi = {
     // axiosClient interceptor đã return response.data, nên response đã là data rồi
     // Backend trả về ApiResponse<IEnumerable<UserDTO>>, nên response có cấu trúc:
     // { statusCode, message, data: [...users...], responsedAt }
-    const response: any = await axiosClient.get("/iam/users/getalluser");
+    const response = await axiosClient.get<unknown, User[] | ApiResponse<User[]>>("/iam/users/getalluser");
     // Nếu response là array (đã unwrap), return luôn
     if (Array.isArray(response)) {
       return response;
@@ -63,9 +59,9 @@ export const userApi = {
 
   getUserById: async (userId: string): Promise<User> => {
     // axiosClient interceptor đã return response.data
-    const response: any = await axiosClient.get(`/iam/users/${userId}`);
+    const response = await axiosClient.get<unknown, User | ApiResponse<User>>(`/iam/users/${userId}`);
     // Nếu response đã là User object, return luôn
-    if (response?.userId) {
+    if ("userId" in response) {
       return response;
     }
     // Nếu response có cấu trúc ApiResponse, lấy data
@@ -82,18 +78,18 @@ export const userApi = {
 
   createUser: async (data: CreateUserPayload) => {
     // axiosClient interceptor đã return response.data
-    const res: any = await axiosClient.post("/iam/users/create", data);
+    const res = await axiosClient.post<unknown, CreateUserResult | ApiResponse<CreateUserResult>>("/iam/users/create", data);
     // Nếu res đã là CreateUserResultDto, return luôn
-    if (res?.userId) {
+    if ("userId" in res) {
       return res;
     }
     // Nếu res có cấu trúc ApiResponse, lấy data
     return res?.data;
   },
 
-  updateUser: async (userId: string, data: any) => {
+  updateUser: async (userId: string, data: unknown) => {
     // axiosClient interceptor đã return response.data
-    const res: any = await axiosClient.put(`/iam/users/${userId}`, data);
+    const res = await axiosClient.put<unknown, Partial<ApiResponse<User>>>(`/iam/users/${userId}`, data);
     // Nếu res đã là object, return luôn
     return res?.data || res;
   },

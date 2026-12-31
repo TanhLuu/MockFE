@@ -47,6 +47,7 @@ describe("👥 useUsers hook", () => {
     it("🔴 xử lý lỗi 401 (hết phiên, điều hướng về login)", async () => {
         vi.useFakeTimers();
         (userApi.getAllUsers as any).mockRejectedValue({
+            isAxiosError: true,
             response: { status: 401 },
         });
 

@@ -19,6 +19,7 @@ import SearchFilterChakra from "../components/SearchFilterChakra";
 import { UserTableChakra } from "../components/UserTableChakra";
 import PaginationChakra from "../components/PaginationChakra";
 import { useUsers } from "../hooks/useUsers";
+import type { User } from "../api/userApi";
 
 const MotionBox = motion(Box);
 
@@ -69,7 +70,7 @@ const UserManagementPageChakra: React.FC = () => {
   const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
 
   // Edit handler
-  const handleEdit = (user: any) => {
+  const handleEdit = (user: User) => {
     navigate(`/UpdateUserProfile/${user.userId}`);
   };
 

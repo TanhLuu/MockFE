@@ -1,10 +1,10 @@
 import axiosClient from "../../../api/axiosClient";
 
 export const testOrderApi = {
-  createTestOrder: (data: any) =>
+  createTestOrder: (data: unknown) =>
     axiosClient.post("/patient/testorder/create", data),
 
-  createTestOrderForPatient: (patientId: string, data: any) =>
+  createTestOrderForPatient: (patientId: string, data: unknown) =>
     axiosClient.post(`/patient/testorder/create/${patientId}`, data),
 
   getTestOrderDetail: (testOrderId: string) =>
@@ -13,13 +13,13 @@ export const testOrderApi = {
   getAllTestOrders: () =>
     axiosClient.get("/patient/testorder/viewAll"),
 
-  modifyTestOrder: (testOrderId: string, data: any) =>
+  modifyTestOrder: (testOrderId: string, data: unknown) =>
     axiosClient.patch(`/patient/testorder/modify/${testOrderId}`, data),
 
   deleteTestOrder: (testOrderId: string) =>
     axiosClient.delete(`/patient/testorder/delete/${testOrderId}`),
 
-  reviewTestOrder: (testOrderId: string, data: any) =>
+  reviewTestOrder: (testOrderId: string, data: unknown) =>
     axiosClient.patch(`/patient/testorder/review/${testOrderId}`, data),
 
   exportTestOrders: (patientId?: string) =>

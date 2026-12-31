@@ -65,6 +65,8 @@ const TestOrdersPage: React.FC = () => {
 
   useEffect(() => {
     loadTestOrders();
+    // Loads once when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadTestOrders = async () => {

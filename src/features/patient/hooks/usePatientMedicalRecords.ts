@@ -3,6 +3,7 @@ import { useToast } from "@chakra-ui/react";
 import { patientApi } from "../api/patientApi";
 import { getUserInfo } from "../../../utils/jwtHelper";
 import { convertToMMDDYYYY } from "../../../utils/formatDate";
+import { getErrorMessage } from "../../../utils/errorMessage";
 
 // 🧠 Định nghĩa kiểu dữ liệu Patient
 interface Patient {
@@ -100,14 +101,11 @@ export const usePatientMedicalRecords = () => {
       }
       // Nếu không có data, set empty array
       setRecords([]);
-    } catch (err: any) {
+    } catch (err) {
       // Error từ backend: err.response.data đã được unwrap bởi interceptor
       // Nếu error response có cấu trúc ApiResponse, message nằm trong err.response.data.message
       // Nếu error response đã được unwrap, message có thể nằm trong err.response.data hoặc err.message
-      const errorMessage = err.response?.data?.message 
-        || err.response?.data?.Message 
-        || err.message 
-        || "Không thể tải danh sách hồ sơ.";
+      const errorMessage = getErrorMessage(err, "Không thể tải danh sách hồ sơ.");
       
       toast({
         title: "Lỗi tải dữ liệu",
@@ -136,7 +134,7 @@ export const usePatientMedicalRecords = () => {
       const dateOfBirth = convertToMMDDYYYY(form.patient.dateOfBirth);
       
       // Tạo patient object, chỉ include các field có giá trị
-      const patientData: any = {
+      const patientData: Record<string, string | undefined> = {
         fullName: form.patient.fullName,
         dateOfBirth: dateOfBirth,
         gender: normalizedGender,
@@ -174,10 +172,10 @@ export const usePatientMedicalRecords = () => {
         isClosable: true,
       });
       fetchRecords();
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "Tạo thất bại",
-        description: err.response?.data?.message || "Không thể tạo hồ sơ.",
+        description: getErrorMessage(err, "Không thể tạo hồ sơ."),
         status: "error",
         duration: 3000,
         isClosable: true,
@@ -204,7 +202,7 @@ export const usePatientMedicalRecords = () => {
         : undefined;
       
       // Tạo patient object, chỉ include các field có giá trị
-      const patientData: any = {
+      const patientData: Record<string, string | undefined> = {
         fullName: form.patient.fullName,
         dateOfBirth: dateOfBirth,
         gender: normalizedGender,
@@ -242,10 +240,10 @@ export const usePatientMedicalRecords = () => {
         isClosable: true,
       });
       fetchRecords();
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "Cập nhật thất bại",
-        description: err.response?.data?.message || "Không thể cập nhật hồ sơ.",
+        description: getErrorMessage(err, "Không thể cập nhật hồ sơ."),
         status: "error",
         duration: 3000,
         isClosable: true,
@@ -279,10 +277,10 @@ export const usePatientMedicalRecords = () => {
         isClosable: true,
       });
       fetchRecords();
-    } catch (err: any) {
+    } catch (err) {
       toast({
         title: "Xóa thất bại",
-        description: err.response?.data?.message || "Không thể xóa hồ sơ.",
+        description: getErrorMessage(err, "Không thể xóa hồ sơ."),
         status: "error",
         duration: 3000,
         isClosable: true,
@@ -308,11 +306,8 @@ export const usePatientMedicalRecords = () => {
       }
       // Fallback: if res is already the data (unwrapped by interceptor)
       return res as unknown as ViewMedicalRecordDetailResponse;
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message 
-        || err.response?.data?.Message 
-        || err.message 
-        || "Không thể tải chi tiết hồ sơ.";
+    } catch (err) {
+      const errorMessage = getErrorMessage(err, "Không thể tải chi tiết hồ sơ.");
       
       toast({
         title: "Lỗi tải dữ liệu",
@@ -327,6 +322,8 @@ export const usePatientMedicalRecords = () => {
 
   useEffect(() => {
     fetchRecords();
+    // Loads once when the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return {

@@ -6,7 +6,7 @@ export interface PrivilegeInfo {
   description: string;
 }
 
-interface JwtPayload {
+export interface JwtPayload {
   sub: string;
   email: string;
   FullName: string;
@@ -31,12 +31,10 @@ export const decodeToken = (token: string): JwtPayload | null => {
     
     // Try to decode
     return jwtDecode<JwtPayload>(token);
-  } catch (error: any) {
-    // Nếu token không hợp lệ, clear nó khỏi localStorage
-    if (error?.message?.includes('Base-64') || error?.message?.includes('Invalid token')) {
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('refreshToken');
-    }
+  } catch {
+    // Token hỏng thì không dùng lại được
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
     return null;
   }
 };
@@ -53,7 +51,7 @@ export const getUserInfo = () => {
     }
     
   return decodeToken(token);
-  } catch (error) {
+  } catch {
     return null;
   }
 };
@@ -90,7 +88,7 @@ export const getUserPrivileges = (): PrivilegeInfo[] => {
     }
     
     return [];
-  } catch (error) {
+  } catch {
     return [];
   }
 };

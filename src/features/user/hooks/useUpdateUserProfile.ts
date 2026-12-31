@@ -4,6 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { userApi } from "../api/userApi";
 import { normalizeDateForApi } from "../../../utils/formatDate";
+import { getErrorMessage } from "../../../utils/errorMessage";
 import { calcAge } from "../../../utils/calcAge"; // ✅ dùng chung
 
 export interface UpdateUserForm {
@@ -127,8 +128,8 @@ export const useUpdateUserProfile = () => {
 
       toast.success("✅ Cập nhật thông tin thành công!");
       navigate(-1);
-    } catch (err: any) {
-      const msg = err.response?.data?.message || "❌ Không thể cập nhật thông tin!";
+    } catch (err) {
+      const msg = getErrorMessage(err, "❌ Không thể cập nhật thông tin!");
       toast.error(msg);
     } finally {
       setLoading(false);

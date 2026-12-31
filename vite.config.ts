@@ -13,15 +13,8 @@ export default defineConfig({
   // ================= BUILD CONFIG =================
   build: {
     outDir: "dist", // thư mục xuất build
-    sourcemap: true,
+    sourcemap: false,
     emptyOutDir: true,
-    rollupOptions: {
-      input: "./index.html",
-      output: {
-        manualChunks: undefined, // tránh splitting không cần thiết trong CI
-      },
-    },
-    chunkSizeWarningLimit: 1500, // tăng giới hạn để tránh cảnh báo "chunk > 500kb"
   },
 
   // ================= TEST CONFIG =================
@@ -51,7 +44,6 @@ export default defineConfig({
         "src/features/**/api/**",
         "src/api/**",
       ],
-      all: false,
       thresholds: {
         statements: 90,
         branches: 80,
